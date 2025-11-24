@@ -113,6 +113,36 @@ class ScreenshotProvider extends ChangeNotifier {
 
       await _repository.insertDesignSpecification(designSpec);
       debugPrint('Design spec inserted into database');
+
+      // Auto-generate Title and Description if missing
+      if (screenshot.title == null ||
+          screenshot.title!.isEmpty ||
+          screenshot.title == 'Untitled') {
+        debugPrint('Auto-generating title and summary...');
+        final titleAndSummary = await _analysisService
+            .generateTitleAndSummary(screenshot.imagePath);
+
+        if (titleAndSummary['title']?.isNotEmpty == true) {
+          String? newDescription = screenshot.description;
+          if (newDescription == null ||
+              newDescription.isEmpty ||
+              newDescription == 'No description') {
+            newDescription = titleAndSummary['description'];
+          }
+
+          final updatedScreenshot = screenshot.copyWith(
+            title: titleAndSummary['title'],
+            description: newDescription,
+          );
+
+          await _repository.updateScreenshot(updatedScreenshot);
+          debugPrint(
+              'Screenshot updated with auto-generated title: ${titleAndSummary['title']}');
+
+          // Notify listeners to update UI
+          await loadScreenshots();
+        }
+      }
     } catch (e) {
       debugPrint('Error analyzing screenshot: $e');
     }
