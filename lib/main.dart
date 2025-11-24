@@ -13,10 +13,10 @@ import 'screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize window manager
   await windowManager.ensureInitialized();
-  
+
   WindowOptions windowOptions = const WindowOptions(
     size: Size(1200, 800),
     minimumSize: Size(800, 600),
@@ -26,12 +26,12 @@ void main() async {
     titleBarStyle: TitleBarStyle.hidden,
     title: 'AI Design Inspiration Hub',
   );
-  
+
   await windowManager.waitUntilReadyToShow(windowOptions, () async {
     await windowManager.show();
     await windowManager.focus();
   });
-  
+
   // Initialize tray manager
   try {
     await trayManager.setIcon(
@@ -41,14 +41,14 @@ void main() async {
     final trayHandler = TrayManagerHandler();
     await trayHandler.initialize();
   } catch (e) {
-    print('Tray manager initialization failed: $e');
+    debugPrint('Tray manager initialization failed: $e');
     // Continue without tray support
   }
-  
+
   // Initialize database
   final databaseService = DatabaseService();
   await databaseService.initialize();
-  
+
   runApp(
     MultiProvider(
       providers: [

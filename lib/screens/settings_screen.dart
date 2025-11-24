@@ -145,28 +145,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controlSize: ControlSize.regular,
                     onPressed: () async {
                       final apiKey = await settingsProvider.generateApiKey();
-                      if (mounted) {
-                        showMacosAlertDialog(
-                          context: context,
-                          builder: (context) => MacosAlertDialog(
-                            appIcon: const MacosIcon(
-                                CupertinoIcons.checkmark_circle),
-                            title: const Text('API Key Generated'),
-                            message: SelectableText(
-                              apiKey,
-                              style: const TextStyle(fontFamily: 'monospace'),
-                            ),
-                            primaryButton: PushButton(
-                              controlSize: ControlSize.large,
-                              onPressed: () {
-                                Clipboard.setData(ClipboardData(text: apiKey));
-                                Navigator.of(context).pop();
-                              },
-                              child: const Text('Copy & Close'),
-                            ),
+                      if (!context.mounted) return;
+                      showMacosAlertDialog(
+                        context: context,
+                        builder: (context) => MacosAlertDialog(
+                          appIcon:
+                              const MacosIcon(CupertinoIcons.checkmark_circle),
+                          title: const Text('API Key Generated'),
+                          message: SelectableText(
+                            apiKey,
+                            style: const TextStyle(fontFamily: 'monospace'),
                           ),
-                        );
-                      }
+                          primaryButton: PushButton(
+                            controlSize: ControlSize.large,
+                            onPressed: () {
+                              Clipboard.setData(ClipboardData(text: apiKey));
+                              Navigator.of(context).pop();
+                            },
+                            child: const Text('Copy & Close'),
+                          ),
+                        ),
+                      );
                     },
                     child: const Text('Generate New API Key'),
                   ),
@@ -239,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ],
                         ),
                       );
-                    }).toList(),
+                    }),
                   ],
                   const SizedBox(height: 32),
                   const Text(

@@ -12,7 +12,6 @@ import 'package:uuid/uuid.dart';
 
 class ScreenshotProvider extends ChangeNotifier {
   final DatabaseService _databaseService;
-  final SettingsProvider _settingsProvider;
   final FileStorageService _fileStorageService = FileStorageService();
   late final ImageAnalysisService _analysisService;
   late final ScreenshotRepository _repository;
@@ -26,8 +25,7 @@ class ScreenshotProvider extends ChangeNotifier {
   ScreenshotProvider({
     required DatabaseService databaseService,
     required SettingsProvider settingsProvider,
-  })  : _databaseService = databaseService,
-        _settingsProvider = settingsProvider {
+  }) : _databaseService = databaseService {
     _analysisService = ImageAnalysisService()..initialize(settingsProvider);
     _repository = ScreenshotRepository(_databaseService);
     loadScreenshots();
@@ -86,7 +84,8 @@ class ScreenshotProvider extends ChangeNotifier {
       await _repository.insertScreenshot(screenshot);
 
       // Generate thumbnail
-      final thumbnailPath = await _fileStorageService.getThumbnailPath(imagePath);
+      final thumbnailPath =
+          await _fileStorageService.getThumbnailPath(imagePath);
       await _analysisService.generateThumbnail(imagePath, thumbnailPath);
 
       // Start image analysis in background
@@ -162,7 +161,8 @@ class ScreenshotProvider extends ChangeNotifier {
     return await _repository.getScreenshotById(id);
   }
 
-  Future<DesignSpecification?> getDesignSpecification(String screenshotId) async {
+  Future<DesignSpecification?> getDesignSpecification(
+      String screenshotId) async {
     return await _repository.getDesignSpecification(screenshotId);
   }
 

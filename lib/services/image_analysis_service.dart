@@ -16,7 +16,8 @@ class ImageAnalysisService {
     _llmService = LlmService(settingsProvider);
   }
 
-  Future<DesignSpecification> analyzeImage(String imagePath, String screenshotId) async {
+  Future<DesignSpecification> analyzeImage(
+      String imagePath, String screenshotId) async {
     final file = File(imagePath);
     final bytes = await file.readAsBytes();
     final image = img.decodeImage(bytes);
@@ -44,14 +45,17 @@ class ImageAnalysisService {
 
     try {
       // Use LLM for UI component detection
-      final llmComponents = await _llmService.analyzeImageForComponents(imagePath);
+      final llmComponents =
+          await _llmService.analyzeImageForComponents(imagePath);
       uiComponents = llmComponents.map((component) {
         return UiComponent(
           type: component['type'] ?? 'unknown',
           label: component['label'],
-          boundingBox: component['position'] != null ? BoundingBox(
-            x: 0, y: 0, width: 100, height: 50, // Placeholder values
-          ) : null,
+          boundingBox: component['position'] != null
+              ? BoundingBox(
+                  x: 0, y: 0, width: 100, height: 50, // Placeholder values
+                )
+              : null,
           properties: {
             'position': component['position'],
             'size': component['size'],
@@ -61,7 +65,8 @@ class ImageAnalysisService {
       }).toList();
 
       // Use LLM for typography analysis
-      final llmTypography = await _llmService.analyzeImageForTypography(imagePath);
+      final llmTypography =
+          await _llmService.analyzeImageForTypography(imagePath);
       final typographyList = llmTypography['typography'] as List? ?? [];
       typography = typographyList.map((item) {
         return TypographyStyle(
@@ -74,7 +79,8 @@ class ImageAnalysisService {
       }).toList();
 
       // Use LLM for design insights
-      final designInsights = await _llmService.analyzeImageForDesignInsights(imagePath);
+      final designInsights =
+          await _llmService.analyzeImageForDesignInsights(imagePath);
       generalDesignInfo.addAll({
         'llm_design_style': designInsights['design_style'],
         'llm_color_scheme': designInsights['color_scheme'],
@@ -83,7 +89,6 @@ class ImageAnalysisService {
         'llm_insights': designInsights['insights'],
         'llm_target_audience': designInsights['target_audience'],
       });
-
     } catch (e) {
       // LLM analysis failed, continue with basic analysis
       debugPrint('LLM analysis failed: $e');
@@ -105,7 +110,7 @@ class ImageAnalysisService {
   Future<List<ColorInfo>> _extractColorPalette(img.Image image) async {
     // Sample pixels from the image
     final Map<String, int> colorFrequency = {};
-    final sampleRate = 10; // Sample every 10th pixel
+    const sampleRate = 10; // Sample every 10th pixel
 
     for (int y = 0; y < image.height; y += sampleRate) {
       for (int x = 0; x < image.width; x += sampleRate) {
@@ -113,16 +118,17 @@ class ImageAnalysisService {
         final r = pixel.r.toInt();
         final g = pixel.g.toInt();
         final b = pixel.b.toInt();
-        
+
         // Quantize colors to reduce variation
         final quantizedR = (r ~/ 32) * 32;
         final quantizedG = (g ~/ 32) * 32;
         final quantizedB = (b ~/ 32) * 32;
-        
+
         final hex = '#${quantizedR.toRadixString(16).padLeft(2, '0')}'
-            '${quantizedG.toRadixString(16).padLeft(2, '0')}'
-            '${quantizedB.toRadixString(16).padLeft(2, '0')}'.toUpperCase();
-        
+                '${quantizedG.toRadixString(16).padLeft(2, '0')}'
+                '${quantizedB.toRadixString(16).padLeft(2, '0')}'
+            .toUpperCase();
+
         colorFrequency[hex] = (colorFrequency[hex] ?? 0) + 1;
       }
     }
@@ -131,18 +137,23 @@ class ImageAnalysisService {
     final sortedColors = colorFrequency.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    final totalSamples = sortedColors.fold(0, (sum, entry) => sum + entry.value);
-    
+    final totalSamples =
+        sortedColors.fold(0, (sum, entry) => sum + entry.value);
+
     final List<ColorInfo> palette = [];
     for (int i = 0; i < min(10, sortedColors.length); i++) {
       final entry = sortedColors[i];
       final proportion = entry.value / totalSamples;
-      
+
       String? role;
-      if (i == 0) role = 'dominant';
-      else if (i == 1) role = 'secondary';
-      else if (i < 5) role = 'accent';
-      
+      if (i == 0) {
+        role = 'dominant';
+      } else if (i == 1) {
+        role = 'secondary';
+      } else if (i < 5) {
+        role = 'accent';
+      }
+
       palette.add(ColorInfo(
         hex: entry.key,
         role: role,
@@ -155,7 +166,7 @@ class ImageAnalysisService {
 
   Future<LayoutStructure> _analyzeLayout(img.Image image) async {
     final aspectRatio = image.width / image.height;
-    
+
     String layoutType;
     if (aspectRatio > 1.5) {
       layoutType = 'horizontal';
@@ -176,30 +187,32 @@ class ImageAnalysisService {
     );
   }
 
+  // ignore: unused_element
   Future<List<UiComponent>> _detectUiComponents(img.Image image) async {
     // Simplified component detection for MVP
     // In a production version, this would use ML models
     final List<UiComponent> components = [];
-    
+
     // For now, we'll just detect some basic regions based on color clustering
     // This is a placeholder for future ML-based detection
-    
+
     return components;
   }
 
+  // ignore: unused_element
   Future<List<TypographyStyle>> _detectTypography(img.Image image) async {
     // Simplified typography detection
     // In production, this would use OCR and font recognition
     final List<TypographyStyle> styles = [];
-    
+
     // Basic placeholder - in real implementation would use google_ml_kit for OCR
-    
+
     return styles;
   }
 
   List<String> _detectDesignStyle(List<ColorInfo> palette) {
     final styles = <String>[];
-    
+
     // Check if colors are mostly monochrome
     final colorVariety = palette.length;
     if (colorVariety <= 3) {
@@ -214,7 +227,7 @@ class ImageAnalysisService {
         break;
       }
     }
-    
+
     if (hasBrightColors) {
       styles.add('vibrant');
     } else {

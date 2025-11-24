@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 

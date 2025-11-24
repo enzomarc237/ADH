@@ -32,14 +32,17 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   Future<void> _loadData() async {
     final provider = context.read<ScreenshotProvider>();
     final screenshot = await provider.getScreenshotById(widget.screenshotId);
-    final designSpec = await provider.getDesignSpecification(widget.screenshotId);
+    final designSpec =
+        await provider.getDesignSpecification(widget.screenshotId);
 
     debugPrint('Loaded screenshot: ${screenshot?.id}');
     debugPrint('Loaded design spec: ${designSpec?.id}');
     if (designSpec != null) {
       debugPrint('Design spec has ${designSpec.colorPalette.length} colors');
-      debugPrint('Design spec has ${designSpec.uiComponents.length} components');
-      debugPrint('Design spec has ${designSpec.typography.length} typography items');
+      debugPrint(
+          'Design spec has ${designSpec.uiComponents.length} components');
+      debugPrint(
+          'Design spec has ${designSpec.typography.length} typography items');
     }
 
     setState(() {
@@ -56,7 +59,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
 
     try {
       final provider = context.read<ScreenshotProvider>();
-      await provider.analyzeScreenshot(widget.screenshotId); // This triggers LLM analysis
+      await provider
+          .analyzeScreenshot(widget.screenshotId); // This triggers LLM analysis
 
       // Reload data to show new design specs
       await _loadData();
@@ -67,7 +71,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
           builder: (context) => MacosAlertDialog(
             appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
             title: const Text('Analysis Complete'),
-            message: const Text('AI analysis has been completed for this screenshot.'),
+            message: const Text(
+                'AI analysis has been completed for this screenshot.'),
             primaryButton: PushButton(
               controlSize: ControlSize.large,
               onPressed: () => Navigator.of(context).pop(),
@@ -326,7 +331,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
         ),
         const SizedBox(height: 16),
         _buildInfoRow('Title', _screenshot!.title ?? 'Untitled'),
-        _buildInfoRow('Description', _screenshot!.description ?? 'No description'),
+        _buildInfoRow(
+            'Description', _screenshot!.description ?? 'No description'),
         _buildInfoRow('Created', _screenshot!.creationDate.toString()),
         _buildInfoRow('Uploaded', _screenshot!.uploadTimestamp.toString()),
         if (_screenshot!.sourceUrl != null)
@@ -363,26 +369,24 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     );
   }
 
-
-
   Widget _buildAnalysisProgressSection() {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: CupertinoColors.systemGrey6.withOpacity(0.5),
+        color: CupertinoColors.systemGrey6.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: CupertinoColors.systemGrey5),
       ),
-      child: Column(
+      child: const Column(
         children: [
-          const ProgressCircle(),
-          const SizedBox(height: 16),
-          const Text(
+          ProgressCircle(),
+          SizedBox(height: 16),
+          Text(
             'Analyzing screenshot with AI...',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
           ),
-          const SizedBox(height: 8),
-          const Text(
+          SizedBox(height: 8),
+          Text(
             'This may take a few moments',
             style: TextStyle(
               fontSize: 12,
@@ -449,7 +453,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                             margin: const EdgeInsets.only(bottom: 6),
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: CupertinoColors.systemGrey6.withOpacity(0.5),
+                              color: CupertinoColors.systemGrey6
+                                  .withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Column(
@@ -515,7 +520,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                             margin: const EdgeInsets.only(bottom: 4),
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: CupertinoColors.systemGrey6.withOpacity(0.5),
+                              color: CupertinoColors.systemGrey6
+                                  .withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Column(
@@ -568,12 +574,17 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (_designSpec!.generalDesignInfo!['llm_design_style'] != null)
-                  _buildInsightItem('Style', _designSpec!.generalDesignInfo!['llm_design_style']),
+                  _buildInsightItem('Style',
+                      _designSpec!.generalDesignInfo!['llm_design_style']),
                 if (_designSpec!.generalDesignInfo!['llm_color_scheme'] != null)
-                  _buildInsightItem('Colors', _designSpec!.generalDesignInfo!['llm_color_scheme']),
-                if (_designSpec!.generalDesignInfo!['llm_layout_approach'] != null)
-                  _buildInsightItem('Layout', _designSpec!.generalDesignInfo!['llm_layout_approach']),
-                if (_designSpec!.generalDesignInfo!['llm_insights'] != null) ...[
+                  _buildInsightItem('Colors',
+                      _designSpec!.generalDesignInfo!['llm_color_scheme']),
+                if (_designSpec!.generalDesignInfo!['llm_layout_approach'] !=
+                    null)
+                  _buildInsightItem('Layout',
+                      _designSpec!.generalDesignInfo!['llm_layout_approach']),
+                if (_designSpec!.generalDesignInfo!['llm_insights'] !=
+                    null) ...[
                   const SizedBox(height: 8),
                   const Text(
                     'Key Insights:',
@@ -584,13 +595,15 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                   ),
                   const SizedBox(height: 4),
                   ...(_designSpec!.generalDesignInfo!['llm_insights'] as List)
-                      .map((insight) => Padding(
-                            padding: const EdgeInsets.only(bottom: 2),
-                            child: Text(
-                              '• $insight',
-                              style: const TextStyle(fontSize: 10),
-                            ),
-                          ),),
+                      .map(
+                    (insight) => Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text(
+                        '• $insight',
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -664,25 +677,25 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: CupertinoColors.systemGrey6.withOpacity(0.3),
+        color: CupertinoColors.systemGrey6.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: CupertinoColors.systemGrey5),
       ),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const MacosIcon(
+          MacosIcon(
             CupertinoIcons.wand_stars,
             size: 32,
             color: CupertinoColors.systemGrey,
           ),
-          const SizedBox(height: 12),
-          const Text(
+          SizedBox(height: 12),
+          Text(
             'No AI Analysis Yet',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
-          const SizedBox(height: 8),
-          const Text(
+          SizedBox(height: 8),
+          Text(
             'Click the "Analyze" button in the toolbar to run AI-powered analysis on this screenshot.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -698,7 +711,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   Widget _buildColorChip(ColorInfo color) {
     final colorValue = _parseHexColor(color.hex);
     return Tooltip(
-      message: 'Click to copy: ${color.hex}${color.role != null ? " (${color.role})" : ""}',
+      message:
+          'Click to copy: ${color.hex}${color.role != null ? " (${color.role})" : ""}',
       child: GestureDetector(
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: color.hex));
@@ -740,7 +754,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   }
 
   Color _getContrastColor(Color color) {
-    final luminance = (0.299 * color.red + 0.587 * color.green + 0.114 * color.blue) / 255;
+    final luminance = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
     return luminance > 0.5 ? CupertinoColors.black : CupertinoColors.white;
   }
 }

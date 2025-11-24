@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
@@ -12,7 +13,7 @@ class McpServerService {
   final DatabaseService _databaseService;
   final SettingsProvider _settingsProvider;
   late final ScreenshotRepository _repository;
-  
+
   HttpServer? _server;
   bool _isRunning = false;
 
@@ -34,17 +35,21 @@ class McpServerService {
     // MCP Protocol endpoints
     router.post('/mcp/list-screenshots', _handleListScreenshots);
     router.post('/mcp/get-screenshot-metadata', _handleGetScreenshotMetadata);
-    router.post('/mcp/get-design-specifications', _handleGetDesignSpecifications);
+    router.post(
+        '/mcp/get-design-specifications', _handleGetDesignSpecifications);
 
     // Health check
     router.get('/health', (Request request) {
-      return Response.ok(jsonEncode({'status': 'healthy', 'service': 'AI Design Inspiration Hub MCP Server'}));
+      return Response.ok(jsonEncode({
+        'status': 'healthy',
+        'service': 'AI Design Inspiration Hub MCP Server'
+      }));
     });
 
-    final handler = Pipeline()
+    final handler = const Pipeline()
         .addMiddleware(_authMiddleware())
         .addMiddleware(logRequests())
-        .addHandler(router);
+        .addHandler(router.call);
 
     _server = await shelf_io.serve(
       handler,
@@ -53,7 +58,8 @@ class McpServerService {
     );
 
     _isRunning = true;
-    print('MCP Server running on http://${_server!.address.host}:${_server!.port}');
+    debugPrint(
+        'MCP Server running on http://${_server!.address.host}:${_server!.port}');
   }
 
   Future<void> stop() async {
@@ -62,7 +68,7 @@ class McpServerService {
     await _server!.close(force: true);
     _server = null;
     _isRunning = false;
-    print('MCP Server stopped');
+    debugPrint('MCP Server stopped');
   }
 
   Middleware _authMiddleware() {
@@ -76,7 +82,9 @@ class McpServerService {
         final authHeader = request.headers['authorization'];
         if (authHeader == null) {
           return Response.forbidden(
-            jsonEncode({'error': {'code': 403, 'message': 'Missing authorization header'}}),
+            jsonEncode({
+              'error': {'code': 403, 'message': 'Missing authorization header'}
+            }),
           );
         }
 
@@ -87,7 +95,9 @@ class McpServerService {
 
         if (!_settingsProvider.isValidApiKey(apiKey)) {
           return Response.forbidden(
-            jsonEncode({'error': {'code': 403, 'message': 'Invalid API key'}}),
+            jsonEncode({
+              'error': {'code': 403, 'message': 'Invalid API key'}
+            }),
           );
         }
 
@@ -100,7 +110,7 @@ class McpServerService {
     try {
       final body = await request.readAsString();
       final params = jsonDecode(body) as Map<String, dynamic>;
-      
+
       final filter = params['filter'] as Map<String, dynamic>?;
       final pagination = params['pagination'] as Map<String, dynamic>?;
 
@@ -130,15 +140,17 @@ class McpServerService {
       );
 
       final response = {
-        'screenshots': screenshots.map((s) => {
-          'id': s.id,
-          'title': s.title,
-          'description': s.description,
-          'image_path': s.imagePath,
-          'creation_date': s.creationDate.toIso8601String(),
-          'tags': s.tags,
-          'categories': s.categories,
-        }).toList(),
+        'screenshots': screenshots
+            .map((s) => {
+                  'id': s.id,
+                  'title': s.title,
+                  'description': s.description,
+                  'image_path': s.imagePath,
+                  'creation_date': s.creationDate.toIso8601String(),
+                  'tags': s.tags,
+                  'categories': s.categories,
+                })
+            .toList(),
         'total_count': totalCount,
       };
 
@@ -159,12 +171,15 @@ class McpServerService {
     try {
       final body = await request.readAsString();
       final params = jsonDecode(body) as Map<String, dynamic>;
-      
+
       final screenshotId = params['screenshot_id'] as String?;
       if (screenshotId == null) {
         return Response.badRequest(
           body: jsonEncode({
-            'error': {'code': 400, 'message': 'Missing required parameter: screenshot_id'}
+            'error': {
+              'code': 400,
+              'message': 'Missing required parameter: screenshot_id'
+            }
           }),
         );
       }
@@ -208,12 +223,15 @@ class McpServerService {
     try {
       final body = await request.readAsString();
       final params = jsonDecode(body) as Map<String, dynamic>;
-      
+
       final screenshotId = params['screenshot_id'] as String?;
       if (screenshotId == null) {
         return Response.badRequest(
           body: jsonEncode({
-            'error': {'code': 400, 'message': 'Missing required parameter: screenshot_id'}
+            'error': {
+              'code': 400,
+              'message': 'Missing required parameter: screenshot_id'
+            }
           }),
         );
       }
