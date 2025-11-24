@@ -124,6 +124,34 @@ Return the result as a JSON object with keys: "design_style", "color_scheme", "l
     }
   }
 
+  Future<Map<String, String>> analyzeImageForTitleAndSummary(
+      String imagePath) async {
+    const prompt = '''
+Analyze this UI screenshot and generate a concise title and a brief description.
+- Title: A short, descriptive name for the screen (e.g., "Login Screen", "Dashboard", "Settings Page"). Max 5-6 words.
+- Description: A brief summary of the screen's purpose and key elements. Max 2-3 sentences.
+
+Return the result as a JSON object with keys: "title" and "description".
+''';
+
+    final response = await _analyzeImage(imagePath, prompt);
+
+    try {
+      final cleanResponse = _extractJsonFromMarkdown(response);
+      final decoded = jsonDecode(cleanResponse);
+      if (decoded is Map) {
+        return {
+          'title': decoded['title']?.toString() ?? '',
+          'description': decoded['description']?.toString() ?? '',
+        };
+      }
+      return {'title': '', 'description': ''};
+    } catch (e) {
+      debugPrint('Failed to parse title/summary response: $e');
+      return {'title': '', 'description': ''};
+    }
+  }
+
   Future<String> _analyzeImage(String imagePath, String prompt) async {
     final file = File(imagePath);
     if (!file.existsSync()) {

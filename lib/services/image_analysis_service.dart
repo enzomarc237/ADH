@@ -107,6 +107,15 @@ class ImageAnalysisService {
     );
   }
 
+  Future<Map<String, String>> generateTitleAndSummary(String imagePath) async {
+    try {
+      return await _llmService.analyzeImageForTitleAndSummary(imagePath);
+    } catch (e) {
+      debugPrint('Failed to generate title and summary: $e');
+      return {'title': '', 'description': ''};
+    }
+  }
+
   Future<List<ColorInfo>> _extractColorPalette(img.Image image) async {
     // Sample pixels from the image
     final Map<String, int> colorFrequency = {};
