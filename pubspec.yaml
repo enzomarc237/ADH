@@ -51,6 +51,8 @@ dependencies:
   # LLM Integration
   dart_openai: ^5.1.0
   flutter_gemini: ^3.0.0
+  json_rpc_2: ^4.0.0
+  stream_channel: ^2.1.4
 
 dev_dependencies:
   flutter_test:
