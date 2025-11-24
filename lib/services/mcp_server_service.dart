@@ -8,11 +8,13 @@ import 'package:shelf_router/shelf_router.dart';
 import '../services/database_service.dart';
 import '../repositories/screenshot_repository.dart';
 import '../providers/settings_provider.dart';
+import 'mcp/mcp_protocol_service.dart';
 
 class McpServerService {
   final DatabaseService _databaseService;
   final SettingsProvider _settingsProvider;
   late final ScreenshotRepository _repository;
+  late final McpProtocolService _protocolService;
 
   HttpServer? _server;
   bool _isRunning = false;
@@ -23,6 +25,7 @@ class McpServerService {
   })  : _databaseService = databaseService,
         _settingsProvider = settingsProvider {
     _repository = ScreenshotRepository(_databaseService);
+    _protocolService = McpProtocolService(_repository);
   }
 
   bool get isRunning => _isRunning;
@@ -32,17 +35,22 @@ class McpServerService {
 
     final router = Router();
 
-    // MCP Protocol endpoints
+    // Legacy REST Endpoints (kept for backward compatibility)
     router.post('/mcp/list-screenshots', _handleListScreenshots);
     router.post('/mcp/get-screenshot-metadata', _handleGetScreenshotMetadata);
     router.post(
         '/mcp/get-design-specifications', _handleGetDesignSpecifications);
 
+    // Standard MCP SSE Endpoints
+    router.get('/mcp/sse', _handleSseConnection);
+    router.post('/mcp/messages', _handleMcpMessage);
+
     // Health check
     router.get('/health', (Request request) {
       return Response.ok(jsonEncode({
         'status': 'healthy',
-        'service': 'AI Design Inspiration Hub MCP Server'
+        'service': 'AI Design Inspiration Hub MCP Server',
+        'protocol': 'mcp-sse'
       }));
     });
 
@@ -79,19 +87,27 @@ class McpServerService {
           return innerHandler(request);
         }
 
+        // For SSE, auth might be in query param or header
+        String? apiKey;
         final authHeader = request.headers['authorization'];
-        if (authHeader == null) {
+        if (authHeader != null) {
+          apiKey = authHeader.startsWith('Bearer ')
+              ? authHeader.substring(7)
+              : authHeader;
+        } else if (request.url.queryParameters.containsKey('apiKey')) {
+          apiKey = request.url.queryParameters['apiKey'];
+        }
+
+        if (apiKey == null) {
           return Response.forbidden(
             jsonEncode({
-              'error': {'code': 403, 'message': 'Missing authorization header'}
+              'error': {
+                'code': 403,
+                'message': 'Missing authorization header or apiKey parameter'
+              }
             }),
           );
         }
-
-        // Extract API key (assuming "Bearer <key>" format)
-        final apiKey = authHeader.startsWith('Bearer ')
-            ? authHeader.substring(7)
-            : authHeader;
 
         if (!_settingsProvider.isValidApiKey(apiKey)) {
           return Response.forbidden(
@@ -105,6 +121,54 @@ class McpServerService {
       };
     };
   }
+
+  // --- MCP SSE Handlers ---
+
+  Future<Response> _handleSseConnection(Request request) async {
+    final streamController = StreamController<List<int>>();
+
+    // Create a sink wrapper that converts Strings to UTF-8 bytes for SSE
+    final sseSink = StreamController<String>();
+    sseSink.stream.listen((data) {
+      streamController.add(utf8.encode('event: message\ndata: $data\n\n'));
+    });
+
+    final sessionId = _protocolService.createSessionWithSink(sseSink.sink);
+
+    debugPrint('New MCP session created: $sessionId');
+
+    // Send the endpoint event immediately
+    streamController.add(utf8.encode(
+        'event: endpoint\ndata: /mcp/messages?sessionId=$sessionId\n\n'));
+
+    // Handle client disconnection
+    request.context['shelf.io.connection_info']?.toString();
+    // Note: Shelf doesn't easily expose disconnection, but the stream will close if socket closes.
+
+    return Response.ok(
+      streamController.stream,
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
+      context: {'shelf.io.buffer_output': false},
+    );
+  }
+
+  Future<Response> _handleMcpMessage(Request request) async {
+    final sessionId = request.url.queryParameters['sessionId'];
+    if (sessionId == null) {
+      return Response.badRequest(body: 'Missing sessionId');
+    }
+
+    final body = await request.readAsString();
+    _protocolService.pushMessage(sessionId, body);
+
+    return Response(202);
+  }
+
+  // --- Legacy Handlers (Unchanged) ---
 
   Future<Response> _handleListScreenshots(Request request) async {
     try {

@@ -85,7 +85,7 @@ Authorization: Bearer {api_key}
 - `limit`: Must be between 1 and 100 (inclusive)
 - `offset`: Must be non-negative integer
 - `date_from`/`date_to`: Must be valid ISO 8601 format
-- `title_query`: Case-insensitive substring search
+- `title_query`: Case-insensitive search across title, description, and design specifications (components, colors, etc.)
 - `tags`/`categories`: Exact match (case-sensitive)
 
 **Response Schema**:

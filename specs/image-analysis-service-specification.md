@@ -345,11 +345,11 @@ class AnalysisOptions {
 AnalysisOptions.defaults() = AnalysisOptions(
   extractColors: true,
   analyzeLayout: true,
-  detectComponents: false, // Disabled in v1.0
-  analyzeTypography: false, // Disabled in v1.0
+  detectComponents: true, // Enabled via LLM
+  analyzeTypography: true, // Enabled via LLM
   maxColors: 8,
   minColorProportion: 0.02,
-  enableOCR: false
+  enableOCR: true // Enabled via LLM
 );
 ```
 
