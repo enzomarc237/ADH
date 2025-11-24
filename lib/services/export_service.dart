@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import '../models/screenshot.dart';
+
 import '../repositories/screenshot_repository.dart';
 
 class ExportService {

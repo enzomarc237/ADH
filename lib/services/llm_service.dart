@@ -25,7 +25,7 @@ class LlmService {
   }
 
   Future<String> analyzeImageForOcr(String imagePath) async {
-    final prompt = '''
+    const prompt = '''
 Analyze this image and extract all visible text. Return only the extracted text without any additional formatting or explanations.
 If no text is found, return an empty string.
 ''';
@@ -35,7 +35,7 @@ If no text is found, return an empty string.
 
   Future<List<Map<String, dynamic>>> analyzeImageForComponents(
       String imagePath) async {
-    final prompt = '''
+    const prompt = '''
 Analyze this UI screenshot and identify all visible UI components. For each component, provide:
 - type: (button, input, text, image, icon, card, list, navigation, etc.)
 - label: descriptive text or accessibility label
@@ -65,7 +65,7 @@ If no components are identified, return an empty array.
 
   Future<Map<String, dynamic>> analyzeImageForTypography(
       String imagePath) async {
-    final prompt = '''
+    const prompt = '''
 Analyze this image and identify typography information. Look for:
 - Font families used
 - Font sizes (estimate in pixels)
@@ -96,7 +96,7 @@ If no typography is identified, return an empty array for "typography".
 
   Future<Map<String, dynamic>> analyzeImageForDesignInsights(
       String imagePath) async {
-    final prompt = '''
+    const prompt = '''
 Analyze this UI design screenshot and provide design insights including:
 - Overall design style (minimalist, material design, custom, etc.)
 - Color scheme description

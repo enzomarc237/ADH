@@ -4,7 +4,6 @@ import 'package:macos_ui/macos_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
 import '../providers/screenshot_provider.dart';
-import '../providers/settings_provider.dart';
 import '../services/mcp_server_service.dart';
 import 'screenshot_detail_screen.dart';
 import 'settings_screen.dart';
@@ -30,7 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final screenshotProvider = context.watch<ScreenshotProvider>();
-    final settingsProvider = context.watch<SettingsProvider>();
     final mcpServer = context.read<McpServerService>();
 
     return MacosWindow(
@@ -192,14 +190,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void _navigateToDetail(BuildContext context, String screenshotId) {
     Navigator.of(context).push(
       CupertinoPageRoute(
-        builder: (context) => ScreenshotDetailScreen(screenshotId: screenshotId),
+        builder: (context) =>
+            ScreenshotDetailScreen(screenshotId: screenshotId),
       ),
     );
   }
 
   Future<void> _handleExport(BuildContext context) async {
     final provider = context.read<ScreenshotProvider>();
-    
+
     if (provider.screenshots.isEmpty) {
       showMacosAlertDialog(
         context: context,
@@ -228,14 +227,15 @@ class _HomeScreenState extends State<HomeScreen> {
       try {
         final exportService = provider.createExportService();
         await exportService.exportAll(result);
-        
+
         if (context.mounted) {
           showMacosAlertDialog(
             context: context,
             builder: (context) => MacosAlertDialog(
               appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
               title: const Text('Export Successful'),
-              message: Text('Exported ${provider.screenshots.length} screenshots to $result'),
+              message: Text(
+                  'Exported ${provider.screenshots.length} screenshots to $result'),
               primaryButton: PushButton(
                 controlSize: ControlSize.large,
                 onPressed: () => Navigator.of(context).pop(),
@@ -359,6 +359,7 @@ class _UploadDialogState extends State<UploadDialog> {
 
       try {
         final file = File(result.files.single.path!);
+        if (!mounted) return;
         final provider = context.read<ScreenshotProvider>();
 
         final tags = _tagsController.text
@@ -376,10 +377,14 @@ class _UploadDialogState extends State<UploadDialog> {
         await provider.uploadScreenshot(
           file,
           title: _titleController.text.isEmpty ? null : _titleController.text,
-          description: _descriptionController.text.isEmpty ? null : _descriptionController.text,
+          description: _descriptionController.text.isEmpty
+              ? null
+              : _descriptionController.text,
           tags: tags,
           categories: categories,
-          sourceUrl: _sourceUrlController.text.isEmpty ? null : _sourceUrlController.text,
+          sourceUrl: _sourceUrlController.text.isEmpty
+              ? null
+              : _sourceUrlController.text,
         );
 
         if (mounted) {

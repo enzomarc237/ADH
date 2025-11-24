@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+
 import '../models/screenshot.dart';
 
 class ScreenshotGrid extends StatelessWidget {
@@ -50,13 +50,13 @@ class _ScreenshotCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: CupertinoColors.systemBackground.withOpacity(0.1),
+          color: CupertinoColors.systemBackground.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
-          border:
-              Border.all(color: CupertinoColors.systemGrey5.withOpacity(0.2)),
+          border: Border.all(
+              color: CupertinoColors.systemGrey5.withValues(alpha: 0.2)),
           boxShadow: [
             BoxShadow(
-              color: CupertinoColors.systemGrey.withOpacity(0.1),
+              color: CupertinoColors.systemGrey.withValues(alpha: 0.1),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -70,7 +70,7 @@ class _ScreenshotCard extends StatelessWidget {
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(8)),
                 child: Container(
-                  color: CupertinoColors.systemGrey6.withOpacity(0),
+                  color: CupertinoColors.systemGrey6.withValues(alpha: 0),
                   child: Center(
                     child: Image.file(
                       File(screenshot.imagePath),
