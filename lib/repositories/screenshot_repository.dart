@@ -142,9 +142,22 @@ class ScreenshotRepository {
     }
 
     if (titleQuery != null && titleQuery.isNotEmpty) {
-      conditions.add('(s.title LIKE ? OR s.description LIKE ?)');
-      args.add('%$titleQuery%');
-      args.add('%$titleQuery%');
+      joins
+          .add('LEFT JOIN design_specifications ds ON s.id = ds.screenshot_id');
+      conditions.add('''
+        (s.title LIKE ? OR 
+         s.description LIKE ? OR 
+         ds.ui_components LIKE ? OR 
+         ds.color_palette LIKE ? OR 
+         ds.general_design_info LIKE ?)
+      ''');
+      args.addAll([
+        '%$titleQuery%',
+        '%$titleQuery%',
+        '%$titleQuery%',
+        '%$titleQuery%',
+        '%$titleQuery%'
+      ]);
     }
 
     if (dateFrom != null) {
@@ -373,9 +386,22 @@ class ScreenshotRepository {
     }
 
     if (titleQuery != null && titleQuery.isNotEmpty) {
-      conditions.add('(s.title LIKE ? OR s.description LIKE ?)');
-      args.add('%$titleQuery%');
-      args.add('%$titleQuery%');
+      joins
+          .add('LEFT JOIN design_specifications ds ON s.id = ds.screenshot_id');
+      conditions.add('''
+        (s.title LIKE ? OR 
+         s.description LIKE ? OR 
+         ds.ui_components LIKE ? OR 
+         ds.color_palette LIKE ? OR 
+         ds.general_design_info LIKE ?)
+      ''');
+      args.addAll([
+        '%$titleQuery%',
+        '%$titleQuery%',
+        '%$titleQuery%',
+        '%$titleQuery%',
+        '%$titleQuery%'
+      ]);
     }
 
     if (joins.isNotEmpty) {

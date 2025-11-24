@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.all(16.0),
                   child: MacosSearchField(
                     controller: _searchController,
-                    placeholder: 'Search screenshots...',
+                    placeholder: 'Search by title, tag, component, or color...',
                     onChanged: (value) {
                       provider.setSearchQuery(value.isEmpty ? null : value);
                     },
