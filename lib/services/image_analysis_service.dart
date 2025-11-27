@@ -116,6 +116,15 @@ class ImageAnalysisService {
     }
   }
 
+  Future<List<String>> generateTags(String imagePath) async {
+    try {
+      return await _llmService.analyzeImageForTags(imagePath);
+    } catch (e) {
+      debugPrint('Failed to generate tags: $e');
+      return [];
+    }
+  }
+
   Future<List<ColorInfo>> _extractColorPalette(img.Image image) async {
     // Sample pixels from the image
     final Map<String, int> colorFrequency = {};

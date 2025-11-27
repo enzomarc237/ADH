@@ -22,6 +22,9 @@ class ScreenshotProvider extends ChangeNotifier {
   List<String> _selectedTags = [];
   List<String> _selectedCategories = [];
 
+  List<String> _tags = [];
+  List<String> _categories = [];
+
   ScreenshotProvider({
     required DatabaseService databaseService,
     required SettingsProvider settingsProvider,
@@ -29,6 +32,7 @@ class ScreenshotProvider extends ChangeNotifier {
     _analysisService = ImageAnalysisService()..initialize(settingsProvider);
     _repository = ScreenshotRepository(_databaseService);
     loadScreenshots();
+    loadTagsAndCategories();
   }
 
   List<Screenshot> get screenshots => _screenshots;
@@ -36,6 +40,18 @@ class ScreenshotProvider extends ChangeNotifier {
   String? get searchQuery => _searchQuery;
   List<String> get selectedTags => _selectedTags;
   List<String> get selectedCategories => _selectedCategories;
+  List<String> get tags => _tags;
+  List<String> get categories => _categories;
+
+  Future<void> loadTagsAndCategories() async {
+    try {
+      _tags = await _repository.getAllTags();
+      _categories = await _repository.getAllCategories();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading tags and categories: $e');
+    }
+  }
 
   Future<void> loadScreenshots() async {
     _isLoading = true;
@@ -93,6 +109,7 @@ class ScreenshotProvider extends ChangeNotifier {
 
       // Reload screenshots
       await loadScreenshots();
+      await loadTagsAndCategories();
     } catch (e) {
       debugPrint('Error uploading screenshot: $e');
       rethrow;
@@ -114,34 +131,58 @@ class ScreenshotProvider extends ChangeNotifier {
       await _repository.insertDesignSpecification(designSpec);
       debugPrint('Design spec inserted into database');
 
-      // Auto-generate Title and Description if missing
-      if (screenshot.title == null ||
-          screenshot.title!.isEmpty ||
-          screenshot.title == 'Untitled') {
-        debugPrint('Auto-generating title and summary...');
-        final titleAndSummary = await _analysisService
-            .generateTitleAndSummary(screenshot.imagePath);
+      await _repository.insertDesignSpecification(designSpec);
+      debugPrint('Design spec inserted into database');
 
-        if (titleAndSummary['title']?.isNotEmpty == true) {
-          String? newDescription = screenshot.description;
-          if (newDescription == null ||
-              newDescription.isEmpty ||
-              newDescription == 'No description') {
-            newDescription = titleAndSummary['description'];
-          }
+      // Auto-generate Title and Description
+      debugPrint('Auto-generating title and summary...');
+      final titleAndSummary =
+          await _analysisService.generateTitleAndSummary(screenshot.imagePath);
 
-          final updatedScreenshot = screenshot.copyWith(
-            title: titleAndSummary['title'],
-            description: newDescription,
-          );
+      // Auto-generate Tags
+      debugPrint('Auto-generating tags...');
+      final generatedTags =
+          await _analysisService.generateTags(screenshot.imagePath);
 
-          await _repository.updateScreenshot(updatedScreenshot);
-          debugPrint(
-              'Screenshot updated with auto-generated title: ${titleAndSummary['title']}');
+      // Prepare updates
+      String? newTitle = screenshot.title;
+      String? newDescription = screenshot.description;
+      List<String> newTags = List.from(screenshot.tags);
 
-          // Notify listeners to update UI
-          await loadScreenshots();
-        }
+      // Update Title (Always overwrite as per user request)
+      if (titleAndSummary['title']?.isNotEmpty == true) {
+        newTitle = titleAndSummary['title'];
+      }
+
+      // Update Description (Always overwrite as per user request)
+      if (titleAndSummary['description']?.isNotEmpty == true) {
+        newDescription = titleAndSummary['description'];
+      }
+
+      // Update Tags (Merge unique)
+      if (generatedTags.isNotEmpty) {
+        final existingTagsSet = newTags.toSet();
+        existingTagsSet.addAll(generatedTags);
+        newTags = existingTagsSet.toList();
+      }
+
+      // Apply updates if any
+      if (newTitle != screenshot.title ||
+          newDescription != screenshot.description ||
+          newTags.length != screenshot.tags.length) {
+        final updatedScreenshot = screenshot.copyWith(
+          title: newTitle,
+          description: newDescription,
+          tags: newTags,
+        );
+
+        await _repository.updateScreenshot(updatedScreenshot);
+        debugPrint(
+            'Screenshot updated with auto-generated metadata. Title: $newTitle, Tags: ${generatedTags.length} added');
+
+        // Notify listeners to update UI
+        await loadScreenshots();
+        await loadTagsAndCategories();
       }
     } catch (e) {
       debugPrint('Error analyzing screenshot: $e');
@@ -181,6 +222,7 @@ class ScreenshotProvider extends ChangeNotifier {
       await _fileStorageService.deleteImage(screenshot.imagePath);
       await _repository.deleteScreenshot(id);
       await loadScreenshots();
+      await loadTagsAndCategories();
     } catch (e) {
       debugPrint('Error deleting screenshot: $e');
       rethrow;

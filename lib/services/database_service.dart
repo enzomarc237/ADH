@@ -23,7 +23,7 @@ class DatabaseService {
   Future<Database> _initDatabase() async {
     final appDir = await getApplicationSupportDirectory();
     final dbPath = join(appDir.path, 'ai_design_hub.db');
-    
+
     // Ensure directory exists
     await Directory(dirname(dbPath)).create(recursive: true);
 
@@ -105,12 +105,17 @@ class DatabaseService {
     ''');
 
     // Create indexes for better query performance
-    await db.execute('CREATE INDEX idx_screenshot_creation_date ON screenshots(creation_date)');
+    await db.execute(
+        'CREATE INDEX idx_screenshot_creation_date ON screenshots(creation_date)');
     await db.execute('CREATE INDEX idx_tags_name ON tags(name)');
-    await db.execute('CREATE INDEX idx_screenshot_tags_screenshot ON screenshot_tags(screenshot_id)');
-    await db.execute('CREATE INDEX idx_screenshot_tags_tag ON screenshot_tags(tag_id)');
-    await db.execute('CREATE INDEX idx_screenshot_categories_screenshot ON screenshot_categories(screenshot_id)');
-    await db.execute('CREATE INDEX idx_screenshot_categories_category ON screenshot_categories(category_id)');
+    await db.execute(
+        'CREATE INDEX idx_screenshot_tags_screenshot ON screenshot_tags(screenshot_id)');
+    await db.execute(
+        'CREATE INDEX idx_screenshot_tags_tag ON screenshot_tags(tag_id)');
+    await db.execute(
+        'CREATE INDEX idx_screenshot_categories_screenshot ON screenshot_categories(screenshot_id)');
+    await db.execute(
+        'CREATE INDEX idx_screenshot_categories_category ON screenshot_categories(category_id)');
   }
 
   Future<void> close() async {

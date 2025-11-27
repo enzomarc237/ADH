@@ -98,8 +98,7 @@ ColorInfo _$ColorInfoFromJson(Map<String, dynamic> json) => ColorInfo(
       proportion: (json['proportion'] as num?)?.toDouble(),
     );
 
-Map<String, dynamic> _$ColorInfoToJson(ColorInfo instance) =>
-    <String, dynamic>{
+Map<String, dynamic> _$ColorInfoToJson(ColorInfo instance) => <String, dynamic>{
       'hex': instance.hex,
       'role': instance.role,
       'usage_context': instance.usageContext,

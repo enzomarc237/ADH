@@ -29,7 +29,7 @@ class FileStorageService {
     final extension = imageFile.path.split('.').last;
     final filename = '${_uuid.v4()}.$extension';
     final newPath = join(imagesDir, filename);
-    
+
     await imageFile.copy(newPath);
     return newPath;
   }

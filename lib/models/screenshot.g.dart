@@ -14,8 +14,9 @@ Screenshot _$ScreenshotFromJson(Map<String, dynamic> json) => Screenshot(
       creationDate: DateTime.parse(json['creation_date'] as String),
       sourceUrl: json['source_url'] as String?,
       uploadTimestamp: DateTime.parse(json['upload_timestamp'] as String),
-      tags: (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-          const [],
+      tags:
+          (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              const [],
       categories: (json['categories'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
