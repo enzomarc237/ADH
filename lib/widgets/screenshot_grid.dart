@@ -24,7 +24,12 @@ class ScreenshotGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final columns = _calculateColumns(MediaQuery.of(context).size.width);
+    if (screenshots.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final columns = _calculateColumns(screenWidth);
 
     return MasonryGridView.count(
       crossAxisCount: columns,

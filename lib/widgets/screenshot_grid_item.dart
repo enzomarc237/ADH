@@ -75,19 +75,7 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                       child: Container(
                         color: CupertinoColors.systemGrey6,
                         child: Center(
-                          child: Image.file(
-                            File(widget.screenshot.imagePath),
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(
-                                CupertinoIcons.photo,
-                                size: 48,
-                                color: CupertinoColors.systemGrey,
-                              );
-                            },
-                          ),
+                          child: _buildImageWidget(widget.screenshot.imagePath),
                         ),
                       ),
                     ),
@@ -240,6 +228,31 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
         ),
       ),
     );
+  }
+
+  Widget _buildImageWidget(String imagePath) {
+    try {
+      final file = File(imagePath);
+      return Image.file(
+        file,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return const Icon(
+            CupertinoIcons.photo,
+            size: 48,
+            color: CupertinoColors.systemGrey,
+          );
+        },
+      );
+    } catch (e) {
+      return const Icon(
+        CupertinoIcons.photo,
+        size: 48,
+        color: CupertinoColors.systemGrey,
+      );
+    }
   }
 
   String _formatDate(DateTime date) {
