@@ -29,7 +29,14 @@ class ScreenshotGrid extends ConsumerWidget {
     }
 
     final screenWidth = MediaQuery.of(context).size.width;
+    if (screenWidth <= 0) {
+      return const SizedBox.shrink();
+    }
+
     final columns = _calculateColumns(screenWidth);
+    if (columns <= 0) {
+      return const SizedBox.shrink();
+    }
 
     return MasonryGridView.count(
       crossAxisCount: columns,
@@ -38,28 +45,48 @@ class ScreenshotGrid extends ConsumerWidget {
       padding: const EdgeInsets.all(24),
       itemCount: screenshots.length,
       itemBuilder: (context, index) {
+        if (index >= screenshots.length) {
+          return const SizedBox.shrink();
+        }
+
         final screenshot = screenshots[index];
+        if (screenshot.id.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
         final isSelected = selectedIds?.contains(screenshot.id) ?? false;
 
-        return ScreenshotGridItem(
+        return _buildGridItem(
+          context: context,
           screenshot: screenshot,
-          onTap: () => onTap(screenshot),
-          onFavorite: onFavorite,
-          onDelete: onDelete,
           isSelected: isSelected,
-          onSelectionChanged: onSelectionChanged != null
-              ? () {
-                  final newSelection = Set<String>.from(selectedIds ?? {});
-                  if (isSelected) {
-                    newSelection.remove(screenshot.id);
-                  } else {
-                    newSelection.add(screenshot.id);
-                  }
-                  onSelectionChanged!(newSelection);
-                }
-              : null,
         );
       },
+    );
+  }
+
+  Widget _buildGridItem({
+    required BuildContext context,
+    required Screenshot screenshot,
+    required bool isSelected,
+  }) {
+    return ScreenshotGridItem(
+      screenshot: screenshot,
+      onTap: () => onTap(screenshot),
+      onFavorite: onFavorite,
+      onDelete: onDelete,
+      isSelected: isSelected,
+      onSelectionChanged: onSelectionChanged != null
+          ? () {
+              final newSelection = Set<String>.from(selectedIds ?? {});
+              if (isSelected) {
+                newSelection.remove(screenshot.id);
+              } else {
+                newSelection.add(screenshot.id);
+              }
+              onSelectionChanged!(newSelection);
+            }
+          : null,
     );
   }
 
