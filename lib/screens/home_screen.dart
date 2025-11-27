@@ -9,6 +9,20 @@ import 'screenshot_detail_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/screenshot_grid.dart';
 
+class AppSidebarItem {
+  final String label;
+  final IconData? icon;
+  final bool isHeader;
+  final Widget view;
+
+  const AppSidebarItem({
+    required this.label,
+    this.icon,
+    this.isHeader = false,
+    this.view = const Placeholder(),
+  });
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -31,91 +45,163 @@ class _HomeScreenState extends State<HomeScreen> {
     final screenshotProvider = context.watch<ScreenshotProvider>();
     final mcpServer = context.read<McpServerService>();
 
-    return MacosWindow(
-      sidebar: Sidebar(
-        minWidth: 200,
-        builder: (context, scrollController) {
-          return SidebarItems(
-            currentIndex: _selectedIndex,
-            onChanged: (index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-            items: const [
-              SidebarItem(
-                leading: MacosIcon(CupertinoIcons.photo_on_rectangle),
-                label: Text('Screenshots'),
-              ),
-              SidebarItem(
-                leading: MacosIcon(CupertinoIcons.settings),
-                label: Text('Settings'),
-              ),
-            ],
-          );
-        },
-        bottom: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'MCP Server',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: mcpServer.isRunning
-                          ? CupertinoColors.systemGreen
-                          : CupertinoColors.systemGrey,
-                      shape: BoxShape.circle,
-                    ),
+    final sidebarItems = _buildSidebarItems(screenshotProvider);
+
+    return MacosScaffold(
+      children: [
+        ResizablePane(
+          minSize: 200,
+          startSize: 200,
+          resizableSide: ResizableSide.right,
+          builder: (context, scrollController) {
+            return Column(
+              children: [
+                Expanded(
+                  child: SidebarItems(
+                    currentIndex: _selectedIndex,
+                    onChanged: (index) {
+                      if (sidebarItems[index].isHeader) return;
+                      setState(() {
+                        _selectedIndex = index;
+                      });
+                    },
+                    items: sidebarItems.map((item) {
+                      if (item.isHeader) {
+                        return SidebarItem(
+                          label: Text(item.label),
+                        );
+                      }
+                      return SidebarItem(
+                        leading: MacosIcon(item.icon!),
+                        label: Text(item.label),
+                      );
+                    }).toList(),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    mcpServer.isRunning ? 'Running' : 'Stopped',
-                    style: const TextStyle(fontSize: 11),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'MCP Server',
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: mcpServer.isRunning
+                                  ? CupertinoColors.systemGreen
+                                  : CupertinoColors.systemGrey,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            mcpServer.isRunning ? 'Running' : 'Stopped',
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            );
+          },
+        ),
+        ContentArea(
+          builder: (context, scrollController) {
+            return IndexedStack(
+              index: _selectedIndex,
+              children: sidebarItems.map((item) => item.view).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  List<AppSidebarItem> _buildSidebarItems(ScreenshotProvider provider) {
+    return [
+      const AppSidebarItem(
+        label: 'Dashboard',
+        icon: CupertinoIcons.home,
+      ),
+      AppSidebarItem(
+        label: 'Design Specifications',
+        icon: CupertinoIcons.doc_text,
+        view: _buildScreenshotsView(provider),
+      ),
+      const AppSidebarItem(
+        label: 'Components',
+        icon: CupertinoIcons.square_on_square,
+      ),
+      const AppSidebarItem(
+        label: 'Colors',
+        icon: CupertinoIcons.color_filter,
+      ),
+      const AppSidebarItem(
+        label: 'Typography',
+        icon: CupertinoIcons.textformat,
+      ),
+      const AppSidebarItem(
+        label: 'Library',
+        isHeader: true,
+      ),
+      const AppSidebarItem(
+        label: 'Favorites',
+        icon: CupertinoIcons.star,
+      ),
+      const AppSidebarItem(
+        label: 'Archived',
+        icon: CupertinoIcons.archivebox,
+      ),
+      const AppSidebarItem(
+        label: 'Trash',
+        icon: CupertinoIcons.trash,
+      ),
+      if (provider.tags.isNotEmpty)
+        const AppSidebarItem(
+          label: 'Tags',
+          isHeader: true,
+        ),
+      ...provider.tags.map(
+        (tag) => AppSidebarItem(
+          label: tag,
+          icon: CupertinoIcons.tag,
         ),
       ),
-      child: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          _buildScreenshotsView(screenshotProvider),
-          const SettingsScreen(),
-        ],
+      if (provider.categories.isNotEmpty)
+        const AppSidebarItem(
+          label: 'Categories',
+          isHeader: true,
+        ),
+      ...provider.categories.map(
+        (category) => AppSidebarItem(
+          label: category,
+          icon: CupertinoIcons.folder,
+        ),
       ),
-    );
+      const AppSidebarItem(
+        label: 'Settings',
+        icon: CupertinoIcons.settings,
+        view: SettingsScreen(),
+      ),
+    ];
   }
 
   Widget _buildScreenshotsView(ScreenshotProvider provider) {
     return MacosScaffold(
-      toolBar: ToolBar(
-        title: const Text('AI Design Inspiration Hub'),
+      toolBar: const ToolBar(
+        title: Text('Design Specifications'),
         titleWidth: 250,
-        actions: [
-          ToolBarIconButton(
-            label: 'Upload',
-            icon: const MacosIcon(CupertinoIcons.plus),
-            onPressed: () => _showUploadDialog(context),
-            showLabel: true,
-          ),
-          ToolBarIconButton(
-            label: 'Export',
-            icon: const MacosIcon(CupertinoIcons.arrow_down_doc),
-            onPressed: () => _handleExport(context),
-            showLabel: true,
-          ),
-        ],
+        actions: [],
       ),
       children: [
         ContentArea(
@@ -194,74 +280,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ScreenshotDetailScreen(screenshotId: screenshotId),
       ),
     );
-  }
-
-  Future<void> _handleExport(BuildContext context) async {
-    final provider = context.read<ScreenshotProvider>();
-
-    if (provider.screenshots.isEmpty) {
-      showMacosAlertDialog(
-        context: context,
-        builder: (context) => MacosAlertDialog(
-          appIcon: const MacosIcon(CupertinoIcons.info),
-          title: const Text('No Screenshots'),
-          message: const Text('There are no screenshots to export.'),
-          primaryButton: PushButton(
-            controlSize: ControlSize.large,
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
-          ),
-        ),
-      );
-      return;
-    }
-
-    final result = await FilePicker.platform.saveFile(
-      dialogTitle: 'Export Screenshots',
-      fileName: 'design_inspiration_export.json',
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-    );
-
-    if (result != null) {
-      try {
-        final exportService = provider.createExportService();
-        await exportService.exportAll(result);
-
-        if (context.mounted) {
-          showMacosAlertDialog(
-            context: context,
-            builder: (context) => MacosAlertDialog(
-              appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
-              title: const Text('Export Successful'),
-              message: Text(
-                  'Exported ${provider.screenshots.length} screenshots to $result'),
-              primaryButton: PushButton(
-                controlSize: ControlSize.large,
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('OK'),
-              ),
-            ),
-          );
-        }
-      } catch (e) {
-        if (context.mounted) {
-          showMacosAlertDialog(
-            context: context,
-            builder: (context) => MacosAlertDialog(
-              appIcon: const MacosIcon(CupertinoIcons.xmark_circle),
-              title: const Text('Export Failed'),
-              message: Text('Failed to export: $e'),
-              primaryButton: PushButton(
-                controlSize: ControlSize.large,
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('OK'),
-              ),
-            ),
-          );
-        }
-      }
-    }
   }
 }
 

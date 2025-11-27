@@ -38,8 +38,10 @@ class SettingsProvider extends ChangeNotifier {
   String get openaiModel => _openaiModel;
   String get geminiModel => _geminiModel;
 
-  String get currentApiKey => _llmProvider == LlmProvider.openai ? _openaiApiKey : _geminiApiKey;
-  String get currentModel => _llmProvider == LlmProvider.openai ? _openaiModel : _geminiModel;
+  String get currentApiKey =>
+      _llmProvider == LlmProvider.openai ? _openaiApiKey : _geminiApiKey;
+  String get currentModel =>
+      _llmProvider == LlmProvider.openai ? _openaiModel : _geminiModel;
 
   SettingsProvider() {
     _loadSettings();

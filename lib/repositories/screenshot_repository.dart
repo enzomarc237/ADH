@@ -358,6 +358,20 @@ class ScreenshotRepository {
     );
   }
 
+  Future<List<String>> getAllTags() async {
+    final db = await _databaseService.database;
+    final results =
+        await db.query('tags', columns: ['name'], orderBy: 'name ASC');
+    return results.map((row) => row['name'] as String).toList();
+  }
+
+  Future<List<String>> getAllCategories() async {
+    final db = await _databaseService.database;
+    final results =
+        await db.query('categories', columns: ['name'], orderBy: 'name ASC');
+    return results.map((row) => row['name'] as String).toList();
+  }
+
   Future<int> getScreenshotsCount({
     List<String>? tags,
     List<String>? categories,

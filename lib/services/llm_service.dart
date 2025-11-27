@@ -152,6 +152,37 @@ Return the result as a JSON object with keys: "title" and "description".
     }
   }
 
+  Future<List<String>> analyzeImageForTags(String imagePath) async {
+    const prompt = '''
+Analyze this UI screenshot and generate a list of relevant tags.
+Consider the following categories for tags:
+- UI Style (e.g., "Minimalist", "Dark Mode", "Material Design")
+- Screen Type (e.g., "Login", "Dashboard", "Profile", "Settings")
+- Components (e.g., "Charts", "Forms", "Navigation", "Cards")
+- Industry/Domain (e.g., "Finance", "Social", "E-commerce", "Health")
+
+Return the result as a JSON object with a key "tags" containing an array of strings.
+Example: {"tags": ["Dashboard", "Dark Mode", "Finance", "Charts"]}
+''';
+
+    final response = await _analyzeImage(imagePath, prompt);
+
+    try {
+      final cleanResponse = _extractJsonFromMarkdown(response);
+      final decoded = jsonDecode(cleanResponse);
+      if (decoded is Map && decoded.containsKey('tags')) {
+        final tagsList = decoded['tags'];
+        if (tagsList is List) {
+          return tagsList.map((e) => e.toString()).toList();
+        }
+      }
+      return [];
+    } catch (e) {
+      debugPrint('Failed to parse tags response: $e');
+      return [];
+    }
+  }
+
   Future<String> _analyzeImage(String imagePath, String prompt) async {
     final file = File(imagePath);
     if (!file.existsSync()) {
