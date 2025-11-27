@@ -45,22 +45,29 @@ class ScreenshotGrid extends ConsumerWidget {
       padding: const EdgeInsets.all(24),
       itemCount: screenshots.length,
       itemBuilder: (context, index) {
-        if (index >= screenshots.length) {
+        if (index < 0 || index >= screenshots.length) {
           return const SizedBox.shrink();
         }
 
-        final screenshot = screenshots[index];
-        if (screenshot.id.isEmpty) {
+        try {
+          final screenshot = screenshots[index];
+          
+          // Validate screenshot has required fields
+          if (screenshot.id.isEmpty || screenshot.imagePath.isEmpty) {
+            return const SizedBox.shrink();
+          }
+
+          final isSelected = selectedIds?.contains(screenshot.id) ?? false;
+
+          return _buildGridItem(
+            context: context,
+            screenshot: screenshot,
+            isSelected: isSelected,
+          );
+        } catch (e) {
+          debugPrint('Error building grid item at index $index: $e');
           return const SizedBox.shrink();
         }
-
-        final isSelected = selectedIds?.contains(screenshot.id) ?? false;
-
-        return _buildGridItem(
-          context: context,
-          screenshot: screenshot,
-          isSelected: isSelected,
-        );
       },
     );
   }
