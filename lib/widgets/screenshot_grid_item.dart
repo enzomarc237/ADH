@@ -8,6 +8,8 @@ class ScreenshotGridItem extends ConsumerStatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onFavorite;
   final VoidCallback? onDelete;
+  final bool isSelected;
+  final VoidCallback? onSelectionChanged;
 
   const ScreenshotGridItem({
     super.key,
@@ -15,6 +17,8 @@ class ScreenshotGridItem extends ConsumerStatefulWidget {
     required this.onTap,
     this.onFavorite,
     this.onDelete,
+    this.isSelected = false,
+    this.onSelectionChanged,
   });
 
   @override
@@ -32,14 +36,20 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
       onExit: (_) => setState(() => _isHovering = false),
       child: GestureDetector(
         onTap: widget.onTap,
+        onSecondaryTap: widget.onSelectionChanged,
         child: Container(
           decoration: BoxDecoration(
-            color: CupertinoColors.systemBackground.withValues(alpha: 0.1),
+            color: widget.isSelected
+                ? CupertinoColors.systemBlue.withValues(alpha: 0.08)
+                : CupertinoColors.systemBackground.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: _isHovering
-                  ? CupertinoColors.systemBlue.withValues(alpha: 0.3)
-                  : CupertinoColors.systemGrey5.withValues(alpha: 0.2),
+              color: widget.isSelected
+                  ? CupertinoColors.systemBlue
+                  : _isHovering
+                      ? CupertinoColors.systemBlue.withValues(alpha: 0.3)
+                      : CupertinoColors.systemGrey5.withValues(alpha: 0.2),
+              width: widget.isSelected ? 2 : 1,
             ),
             boxShadow: [
               BoxShadow(
@@ -82,7 +92,7 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                       ),
                     ),
                     // Hover overlay with quick actions
-                    if (_isHovering)
+                    if (_isHovering || widget.isSelected)
                       Container(
                         decoration: BoxDecoration(
                           color: CupertinoColors.black.withValues(alpha: 0.4),
@@ -93,9 +103,38 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                         child: Padding(
                           padding: const EdgeInsets.all(8),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // Selection checkbox
+                              if (widget.onSelectionChanged != null)
+                                GestureDetector(
+                                  onTap: widget.onSelectionChanged,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: widget.isSelected
+                                          ? CupertinoColors.systemBlue
+                                          : CupertinoColors.white
+                                              .withValues(alpha: 0.3),
+                                      shape: BoxShape.circle,
+                                      border: widget.isSelected
+                                          ? null
+                                          : Border.all(
+                                              color: CupertinoColors.white,
+                                              width: 2,
+                                            ),
+                                    ),
+                                    child: widget.isSelected
+                                        ? const Icon(
+                                            CupertinoIcons.checkmark,
+                                            size: 12,
+                                            color: CupertinoColors.white,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ),
+                              const Spacer(),
                               // Favorite button
                               if (widget.onFavorite != null)
                                 _QuickActionButton(
