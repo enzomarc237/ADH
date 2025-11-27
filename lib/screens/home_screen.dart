@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
@@ -8,6 +9,10 @@ import '../services/mcp_server_service.dart';
 import 'screenshot_detail_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/screenshot_grid.dart';
+import '../widgets/screenshot_search_bar.dart';
+import '../widgets/tag_filter_bar.dart';
+import '../widgets/grid_keyboard_handler.dart';
+import '../widgets/screenshot_grid_drop_target.dart';
 
 class AppSidebarItem {
   final String label;
@@ -46,6 +51,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final mcpServer = context.read<McpServerService>();
 
     final sidebarItems = _buildSidebarItems(screenshotProvider);
+
+    return ProviderScope(
+      child: _buildScaffold(sidebarItems, screenshotProvider, mcpServer),
+    );
+  }
+
+  Widget _buildScaffold(
+    List<AppSidebarItem> sidebarItems,
+    ScreenshotProvider screenshotProvider,
+    McpServerService mcpServer,
+  ) {
 
     return MacosScaffold(
       children: [
@@ -208,26 +224,53 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, scrollController) {
             return Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: MacosSearchField(
-                    controller: _searchController,
-                    placeholder: 'Search by title, tag, component, or color...',
-                    onChanged: (value) {
-                      provider.setSearchQuery(value.isEmpty ? null : value);
+                // Search bar with real-time filter
+                ScreenshotSearchBar(
+                  onSearchChanged: () {
+                    // Trigger provider update here if needed
+                  },
+                ),
+                // Tag filter bar
+                if (provider.tags.isNotEmpty)
+                  TagFilterBar(
+                    availableTags: provider.tags,
+                    availableCategories: provider.categories,
+                    onFilterChanged: () {
+                      // Trigger provider update here if needed
                     },
                   ),
-                ),
                 Expanded(
                   child: provider.isLoading
                       ? const Center(child: ProgressCircle())
                       : provider.screenshots.isEmpty
                           ? _buildEmptyState()
-                          : ScreenshotGrid(
-                              screenshots: provider.screenshots,
-                              onTap: (screenshot) {
-                                _navigateToDetail(context, screenshot.id);
+                          : GridKeyboardHandler(
+                              onPasteDetected: () =>
+                                  _showUploadDialog(context),
+                              onDeletePressed: () {
+                                // Handle delete of selected items
                               },
+                              onSelectAll: () {
+                                // Handle select all
+                              },
+                              child: ScreenshotGridDropTarget(
+                                screenshots: provider.screenshots,
+                                onTap: (screenshot) {
+                                  _navigateToDetail(context, screenshot.id);
+                                },
+                                onFilesDropped: (paths) {
+                                  // Handle file drop import
+                                },
+                                gridBuilder: (context, isDraggingOver) {
+                                  return ScreenshotGrid(
+                                    screenshots: provider.screenshots,
+                                    onTap: (screenshot) {
+                                      _navigateToDetail(
+                                          context, screenshot.id);
+                                    },
+                                  );
+                                },
+                              ),
                             ),
                 ),
               ],
