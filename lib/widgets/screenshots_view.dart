@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macos_ui/macos_ui.dart';
@@ -150,11 +151,57 @@ class ScreenshotsView extends ConsumerWidget {
     ScreenshotProvider provider,
     List<String> paths,
   ) {
-    // TODO: Implement file import handling
-    // For now, just show a message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Dropped ${paths.length} file(s)')),
-    );
+    if (paths.isEmpty) return;
+
+    // Upload each dropped file
+    _uploadDroppedFiles(context, provider, paths);
+  }
+
+  /// Upload multiple files from drag and drop
+  Future<void> _uploadDroppedFiles(
+    BuildContext context,
+    ScreenshotProvider provider,
+    List<String> paths,
+  ) async {
+    int successCount = 0;
+    int failureCount = 0;
+
+    for (final path in paths) {
+      try {
+        final file = File(path);
+        if (!await file.exists()) {
+          failureCount++;
+          continue;
+        }
+
+        // Upload without metadata - user can edit after
+        await provider.uploadScreenshot(file);
+        successCount++;
+      } catch (e) {
+        failureCount++;
+        debugPrint('Error uploading dropped file $path: $e');
+      }
+    }
+
+    if (context.mounted) {
+      final message = failureCount == 0
+          ? 'Imported $successCount file(s)'
+          : 'Imported $successCount, failed to import $failureCount';
+
+      showMacosAlertDialog(
+        context: context,
+        builder: (context) => MacosAlertDialog(
+          appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
+          title: const Text('Import Complete'),
+          message: Text(message),
+          primaryButton: PushButton(
+            controlSize: ControlSize.large,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ),
+      );
+    }
   }
 
   /// Handle batch delete
@@ -180,9 +227,7 @@ class ScreenshotsView extends ConsumerWidget {
               ref.read(selectedScreenshotsProvider.notifier).state = {};
             } catch (e) {
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed to delete: $e')),
-                );
+                _showErrorDialog(context, 'Failed to delete: $e');
               }
             }
           },
@@ -193,6 +238,23 @@ class ScreenshotsView extends ConsumerWidget {
           secondary: true,
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
+        ),
+      ),
+    );
+  }
+
+  /// Show error dialog
+  void _showErrorDialog(BuildContext context, String message) {
+    showMacosAlertDialog(
+      context: context,
+      builder: (context) => MacosAlertDialog(
+        appIcon: const MacosIcon(CupertinoIcons.xmark_circle),
+        title: const Text('Error'),
+        message: Text(message),
+        primaryButton: PushButton(
+          controlSize: ControlSize.large,
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('OK'),
         ),
       ),
     );
