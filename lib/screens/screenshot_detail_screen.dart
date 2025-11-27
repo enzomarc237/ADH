@@ -583,6 +583,21 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     null)
                   _buildInsightItem('Layout',
                       _designSpec!.generalDesignInfo!['llm_layout_approach']),
+                if (_designSpec!.generalDesignInfo!['llm_design_system'] !=
+                    null)
+                  _buildInsightItem('Design System',
+                      _designSpec!.generalDesignInfo!['llm_design_system']),
+                if (_designSpec!.generalDesignInfo!['llm_design_patterns'] !=
+                    null)
+                  _buildInsightItem('Patterns',
+                      _designSpec!.generalDesignInfo!['llm_design_patterns']),
+                if (_designSpec!
+                        .generalDesignInfo!['llm_accessibility_analysis'] !=
+                    null)
+                  _buildInsightItem(
+                      'Accessibility',
+                      _designSpec!
+                          .generalDesignInfo!['llm_accessibility_analysis']),
                 if (_designSpec!.generalDesignInfo!['llm_insights'] !=
                     null) ...[
                   const SizedBox(height: 8),

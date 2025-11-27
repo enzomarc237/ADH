@@ -104,8 +104,10 @@ Analyze this UI design screenshot and provide design insights including:
 - Key design patterns used
 - Potential improvements or observations
 - Target audience suggestions
+- Accessibility analysis (contrast issues, touch target sizes, etc.)
+- Likely design system (Material Design, Cupertino, Fluent, etc.)
 
-Return the result as a JSON object with keys: "design_style", "color_scheme", "layout_approach", "design_patterns", "insights", "target_audience".
+Return the result as a JSON object with keys: "design_style", "color_scheme", "layout_approach", "design_patterns", "insights", "target_audience", "accessibility_analysis", "design_system".
 ''';
 
     final response = await _analyzeImage(imagePath, prompt);

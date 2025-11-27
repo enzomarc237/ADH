@@ -88,6 +88,8 @@ class ImageAnalysisService {
         'llm_design_patterns': designInsights['design_patterns'],
         'llm_insights': designInsights['insights'],
         'llm_target_audience': designInsights['target_audience'],
+        'llm_accessibility_analysis': designInsights['accessibility_analysis'],
+        'llm_design_system': designInsights['design_system'],
       });
     } catch (e) {
       // LLM analysis failed, continue with basic analysis

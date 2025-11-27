@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macos_ui/macos_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:provider/provider.dart' as provider;
 import 'package:window_manager/window_manager.dart';
 import 'package:tray_manager/tray_manager.dart';
 
@@ -50,26 +51,28 @@ void main() async {
   await databaseService.initialize();
 
   runApp(
-    MultiProvider(
-      providers: [
-        Provider<DatabaseService>.value(value: databaseService),
-        ChangeNotifierProvider<SettingsProvider>(
-          create: (_) => SettingsProvider(),
-        ),
-        ChangeNotifierProvider<ScreenshotProvider>(
-          create: (context) => ScreenshotProvider(
-            databaseService: context.read<DatabaseService>(),
-            settingsProvider: context.read<SettingsProvider>(),
+    ProviderScope(
+      child: provider.MultiProvider(
+        providers: [
+          provider.Provider<DatabaseService>.value(value: databaseService),
+          provider.ChangeNotifierProvider<SettingsProvider>(
+            create: (_) => SettingsProvider(),
           ),
-        ),
-        Provider<McpServerService>(
-          create: (context) => McpServerService(
-            databaseService: context.read<DatabaseService>(),
-            settingsProvider: context.read<SettingsProvider>(),
+          provider.ChangeNotifierProvider<ScreenshotProvider>(
+            create: (context) => ScreenshotProvider(
+              databaseService: context.read<DatabaseService>(),
+              settingsProvider: context.read<SettingsProvider>(),
+            ),
           ),
-        ),
-      ],
-      child: const MyApp(),
+          provider.Provider<McpServerService>(
+            create: (context) => McpServerService(
+              databaseService: context.read<DatabaseService>(),
+              settingsProvider: context.read<SettingsProvider>(),
+            ),
+          ),
+        ],
+        child: const MyApp(),
+      ),
     ),
   );
 }

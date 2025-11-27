@@ -1,0 +1,315 @@
+# Screenshot Grid Modernization Plan
+
+**Date**: November 27, 2025  
+**Reference**: Snapgrid Flutter implementation analysis  
+**Status**: Planning Phase
+
+---
+
+## 1. Snapgrid Features Analysis
+
+Reference repo: [enzomarc237/snapgrid_flutter](https://github.com/enzomarc237/snapgrid_flutter)
+
+### Architecture & State Management
+- **Framework**: Riverpod (async providers, reactive watchers)
+- **UI Pattern**: ConsumerStatefulWidget for grid management
+- **Data Flow**: Providers → ConsumerState → Widgets
+
+### Visual & Layout Features
+- **Grid Type**: MasonryGridView (staggered layout)
+- **Dynamic Sizing**: Item height determined by image aspect ratio
+- **Responsive Columns**: 2/3/4 columns based on viewport width (<600px / <900px / ≥900px)
+- **Spacing**: 24px cross & main axis spacing
+- **Responsive Search**: Integrated at grid top (96px offset)
+
+### Input & Interaction
+- **Drag & Drop**: DropTarget integration for file imports
+- **Keyboard Shortcuts**: Cmd+V paste detection (macOS-specific)
+- **Multi-Selection**: SelectionToolbar widget for bulk actions
+- **Hover States**: Built into ScreenshotGridItem
+
+### Filtering & Search
+- **Search Bar**: MacosSearchField with real-time input
+- **Tag Filter Bar**: Dedicated TagFilterBar widget
+- **Category Filtering**: categoryFilteredScreenshotsProvider
+- **Multiple Filters**: Search + tags + category + favorites simultaneously
+
+### State Management Details
+- `screenshotActionsProvider`: Actions (import, delete, etc.)
+- `categoryFilteredScreenshotsProvider`: Final filtered data
+- `searchFocusNodeProvider`: Focus management
+- `selectedTagProvider`, `showFavoritesOnlyProvider`: Filter state
+- `selectedCategoryIdProvider`: Current category context
+
+### User Experience
+- **Empty States**: Context-aware messaging based on active filters
+- **Loading States**: LoadingView widget
+- **Error Handling**: ErrorView with retry button
+- **Visual Feedback**: Overlay during drag operations
+
+---
+
+## 2. Current ADH Implementation Status
+
+### File Location
+`lib/widgets/screenshot_grid.dart` (basic implementation)  
+`lib/providers/screenshot_provider.dart` (ChangeNotifier state)
+
+### Current Features
+✅ Basic GridView (fixed aspect ratio 0.75)  
+✅ Screenshot card with title, description, tags  
+✅ Image loading with error handling  
+✅ Click callback for navigation  
+✅ Tag display (limited to 3 tags)  
+❌ No drag & drop  
+❌ No keyboard shortcuts  
+❌ No search/filter UI  
+❌ No multi-select  
+❌ No responsive layout  
+❌ No empty states  
+❌ No staggered layout  
+
+### Architecture
+- **State**: ChangeNotifier-based ScreenshotProvider
+- **Data Flow**: Provider → Widget tree (manual refresh)
+- **Filtering**: Exists in backend (setSearchQuery, setSelectedTags, setSelectedCategories)
+- **Search**: Implemented but not wired to UI
+
+### Limitations
+- Not reactive (requires manual notifyListeners)
+- No async provider composition
+- Not scalable for complex filter chains
+- Manual state synchronization needed
+
+---
+
+## 3. Migration Path: Riverpod Integration
+
+### Why Riverpod?
+- Reactive data streams (async/await native)
+- Composable providers (filter chains)
+- Better separation of concerns
+- Built-in error/loading states
+- Testability improvements
+
+### Provider Structure (Proposed)
+
+```dart
+// Core data providers
+final screenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
+  return await ref.watch(screenshotRepositoryProvider).getAllScreenshots();
+});
+
+// Filter state
+final searchQueryProvider = StateProvider<String>((ref) => '');
+final selectedTagsProvider = StateProvider<List<String>>((ref) => []);
+final selectedCategoryIdProvider = StateProvider<String?>((ref) => null);
+final showFavoritesOnlyProvider = StateProvider<bool>((ref) => false);
+
+// Composed filtered results
+final filteredScreenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
+  final query = ref.watch(searchQueryProvider);
+  final tags = ref.watch(selectedTagsProvider);
+  final categoryId = ref.watch(selectedCategoryIdProvider);
+  
+  return await ref.watch(screenshotRepositoryProvider).getAllScreenshots(
+    titleQuery: query.isEmpty ? null : query,
+    tags: tags.isEmpty ? null : tags,
+    categories: categoryId == null ? null : [categoryId],
+  );
+});
+
+// UI state
+final selectedScreenshotsProvider = StateProvider<Set<String>>((ref) => {});
+final gridColumnsProvider = StateProvider<int>((ref) => 3);
+```
+
+---
+
+## 4. Integration Plan (5 Phases)
+
+### Phase 1: Architecture Modernization (Week 1)
+**Goal**: Replace ChangeNotifier with Riverpod, set up async providers
+
+Tasks:
+- [ ] Add `flutter_riverpod` to pubspec.yaml
+- [ ] Wrap app with `ProviderScope`
+- [ ] Create `screenshot_providers.dart` with core FutureProviders
+- [ ] Create filter state providers (search, tags, category, favorites)
+- [ ] Create composed `filteredScreenshotsProvider`
+- [ ] Update ScreenshotProvider to be a read-only repository wrapper
+- [ ] Remove ChangeNotifier from state management flow
+
+Files to create/modify:
+- `lib/providers/screenshot_providers.dart` (new)
+- `pubspec.yaml` (riverpod dependency)
+- `lib/main.dart` (ProviderScope wrapper)
+- `lib/providers/screenshot_provider.dart` (refactor to pure repository)
+
+---
+
+### Phase 2: Grid & Layout Upgrades (Week 1-2)
+**Goal**: Implement masonry layout, responsive columns, enhance cards
+
+Tasks:
+- [ ] Replace `GridView` with `MasonryGridView.count`
+- [ ] Add responsive column calculation (2/3/4 based on width)
+- [ ] Enhance `_ScreenshotCard` design:
+  - [ ] Add hover effects
+  - [ ] Add quick action buttons (favorite, delete, edit)
+  - [ ] Display metadata (date, category)
+- [ ] Create `ScreenshotGridItem` as ConsumerWidget
+- [ ] Fix image aspect ratio handling (dynamic vs fixed)
+
+Files to create/modify:
+- `lib/widgets/screenshot_grid.dart` (rewrite)
+- `lib/widgets/screenshot_grid_item.dart` (new)
+- `pubspec.yaml` (add flutter_staggered_grid_view)
+
+---
+
+### Phase 3: User Interactions (Week 2)
+**Goal**: Add drag & drop, keyboard shortcuts, multi-select
+
+Tasks:
+- [ ] Implement `DropTarget` wrapper for file imports
+- [ ] Add keyboard event listener (Cmd+V paste detection)
+- [ ] Create `SelectionToolbar` widget for batch operations
+- [ ] Implement multi-select state (`selectedScreenshotsProvider`)
+- [ ] Add delete/favorite batch actions
+- [ ] Add visual feedback (drag overlay, selection highlights)
+
+Files to create/modify:
+- `lib/widgets/screenshot_grid.dart` (enhance)
+- `lib/widgets/selection_toolbar.dart` (new)
+- `lib/providers/focus_providers.dart` (new - for keyboard focus)
+- `pubspec.yaml` (add desktop_drop)
+
+---
+
+### Phase 4: Filtering & Search UI (Week 2-3)
+**Goal**: Integrate search bar, tag filters, responsive toolbars
+
+Tasks:
+- [ ] Create `TagFilterBar` widget (tag + category + favorites filters)
+- [ ] Integrate `MacosSearchField` at grid top
+- [ ] Wire search input to `searchQueryProvider`
+- [ ] Wire tag selection to `selectedTagsProvider`
+- [ ] Create `FocusProvider` for search field focus
+- [ ] Implement filter clearing UI
+- [ ] Add responsive toolbar layout
+
+Files to create/modify:
+- `lib/widgets/tag_filter_bar.dart` (new)
+- `lib/widgets/screenshot_grid.dart` (integrate bars)
+- `lib/providers/focus_providers.dart` (search focus state)
+
+---
+
+### Phase 5: Polish & Optimization (Week 3)
+**Goal**: Empty states, error handling, performance tweaks
+
+Tasks:
+- [ ] Implement context-aware empty states (search, filter, category, default)
+- [ ] Add LoadingView during data fetches
+- [ ] Add ErrorView with retry for failures
+- [ ] Optimize image loading (lazy load, caching)
+- [ ] Performance profiling (large datasets)
+- [ ] Accessibility improvements (keyboard nav, labels)
+
+Files to create/modify:
+- `lib/widgets/screenshot_grid.dart` (empty/loading/error states)
+- `lib/services/image_analysis_service.dart` (caching)
+
+---
+
+## 5. Dependencies to Add
+
+```yaml
+dependencies:
+  flutter_riverpod: ^2.4.0
+  flutter_staggered_grid_view: ^0.7.0
+  desktop_drop: ^0.4.0  # Already in use
+```
+
+---
+
+## 6. Architecture Decisions
+
+### State Management Hierarchy
+```
+[Core Repositories]
+    ↓
+[FutureProviders] (screenshotsProvider)
+    ↓
+[StateProviders] (search, tags, category, favorites)
+    ↓
+[Composed Providers] (filteredScreenshotsProvider)
+    ↓
+[ConsumerWidget/ConsumerStatefulWidget] (UI)
+```
+
+### Data Flow
+1. User filters/searches
+2. StateProvider updates
+3. filteredScreenshotsProvider recomputes
+4. ConsumerWidget rebuilds with new data
+5. FutureProvider handles loading/error states
+
+### Separation of Concerns
+- **Providers**: Pure data & state logic
+- **Widgets**: UI rendering only (ConsumerWidget)
+- **Services**: Database, image processing, analysis
+- **Repositories**: Data access layer
+
+---
+
+## 7. Testing Strategy
+
+### Unit Tests
+- [ ] Filter composition logic (filteredScreenshotsProvider)
+- [ ] Search query matching
+- [ ] Tag/category filtering
+
+### Widget Tests
+- [ ] Grid rendering with mock data
+- [ ] Empty state display
+- [ ] Search input behavior
+- [ ] Filter toolbar interactions
+
+### Integration Tests
+- [ ] Full filter chain (search + tags + category)
+- [ ] Drag & drop file import
+- [ ] Multi-select operations
+
+---
+
+## 8. Known Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|-----------|
+| Large dataset performance | Frame drops | Lazy loading, pagination, caching |
+| ChangeNotifier → Riverpod migration | Breaking changes | Gradual migration, feature flags |
+| Masonry layout complexity | Layout bugs | Thorough testing, fallback to GridView |
+| Drag & drop on different platforms | Platform issues | Test on macOS, Linux, Windows |
+
+---
+
+## 9. Success Criteria
+
+- [ ] Grid renders 500+ screenshots without lag
+- [ ] Responsive layout adapts to all window sizes
+- [ ] Filters compose & recompute correctly
+- [ ] Drag & drop imports work reliably
+- [ ] Empty states display appropriate messaging
+- [ ] All AGENT.md architecture patterns followed
+- [ ] Test coverage ≥ 80% for provider logic
+
+---
+
+## Next Steps
+
+**Immediate**: Start Phase 1 (Riverpod migration)  
+**Owner**: TBD  
+**Timeline**: 3 weeks (5 phases)
+
