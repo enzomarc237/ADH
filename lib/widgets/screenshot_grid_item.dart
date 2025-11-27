@@ -31,41 +31,51 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
 
   @override
   Widget build(BuildContext context) {
+    // Validate screenshot data before building
+    if (widget.screenshot.id.isEmpty || widget.screenshot.imagePath.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
       onExit: (_) => setState(() => _isHovering = false),
       child: GestureDetector(
         onTap: widget.onTap,
         onSecondaryTap: widget.onSelectionChanged,
-        child: Container(
-          decoration: BoxDecoration(
-            color: widget.isSelected
-                ? CupertinoColors.systemBlue.withValues(alpha: 0.08)
-                : CupertinoColors.systemBackground.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 200),
+            decoration: BoxDecoration(
               color: widget.isSelected
-                  ? CupertinoColors.systemBlue
-                  : _isHovering
-                      ? CupertinoColors.systemBlue.withValues(alpha: 0.3)
-                      : CupertinoColors.systemGrey5.withValues(alpha: 0.2),
-              width: widget.isSelected ? 2 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: CupertinoColors.systemGrey.withValues(
-                  alpha: _isHovering ? 0.15 : 0.1,
-                ),
-                blurRadius: _isHovering ? 8 : 4,
-                offset: const Offset(0, 2),
+                  ? CupertinoColors.systemBlue.withValues(alpha: 0.08)
+                  : CupertinoColors.systemBackground.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: widget.isSelected
+                    ? CupertinoColors.systemBlue
+                    : _isHovering
+                        ? CupertinoColors.systemBlue.withValues(alpha: 0.3)
+                        : CupertinoColors.systemGrey5.withValues(alpha: 0.2),
+                width: widget.isSelected ? 2 : 1,
               ),
-            ],
-          ),
-          child: Column(
+              boxShadow: [
+                BoxShadow(
+                  color: CupertinoColors.systemGrey.withValues(
+                    alpha: _isHovering ? 0.15 : 0.1,
+                  ),
+                  blurRadius: _isHovering ? 8 : 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               // Image with overlay actions
-              Expanded(
+              SizedBox(
+                height: 150,
                 child: Stack(
                   children: [
                     ClipRRect(
@@ -139,9 +149,9 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                                   onTap: widget.onDelete!,
                                 ),
                             ],
-                          ),
-                        ),
-                      ),
+                            ),
+                            ),
+                            ),
                   ],
                 ),
               ),
@@ -224,11 +234,12 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
+            ),
+            ),
+            ),
+            ),
+            );
+            }
 
   Widget _buildImageWidget(String? imagePath) {
     if (imagePath == null || imagePath.isEmpty) {

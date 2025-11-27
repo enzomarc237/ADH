@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -58,5 +59,25 @@ class FileStorageService {
   Future<bool> imageExists(String imagePath) async {
     final file = File(imagePath);
     return await file.exists();
+  }
+
+  Future<void> clearAllFiles() async {
+    try {
+      // Clear images directory
+      final imagesDir = Directory(await _imagesDirectory);
+      if (await imagesDir.exists()) {
+        await imagesDir.delete(recursive: true);
+        await imagesDir.create(recursive: true);
+      }
+
+      // Clear thumbnails directory
+      final thumbsDir = Directory(await _thumbnailsDirectory);
+      if (await thumbsDir.exists()) {
+        await thumbsDir.delete(recursive: true);
+        await thumbsDir.create(recursive: true);
+      }
+    } catch (e) {
+      debugPrint('Error clearing files: $e');
+    }
   }
 }

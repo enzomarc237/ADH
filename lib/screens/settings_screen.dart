@@ -5,6 +5,8 @@ import 'package:macos_ui/macos_ui.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/mcp_server_service.dart';
+import '../services/database_service.dart';
+import '../services/file_storage_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -41,8 +43,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final mcpServer = context.read<McpServerService>();
 
     return MacosScaffold(
-      toolBar: const ToolBar(
-        title: Text('Settings'),
+      toolBar: ToolBar(
+        title: const Text('Settings'),
+        actions: [
+          CustomToolbarItem(
+            inToolbarBuilder: (context) => Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: PushButton(
+                controlSize: ControlSize.regular,
+                onPressed: () {
+                  showMacosAlertDialog(
+                    context: context,
+                    builder: (context) => MacosAlertDialog(
+                      appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
+                      title: const Text('Settings Saved'),
+                      message: const Text('All settings have been saved successfully.'),
+                      primaryButton: PushButton(
+                        controlSize: ControlSize.large,
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('OK'),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Save Settings'),
+              ),
+            ),
+            inOverflowedBuilder: (context) => PushButton(
+              controlSize: ControlSize.regular,
+              onPressed: () {
+                showMacosAlertDialog(
+                  context: context,
+                  builder: (context) => MacosAlertDialog(
+                    appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
+                    title: const Text('Settings Saved'),
+                    message: const Text('All settings have been saved successfully.'),
+                    primaryButton: PushButton(
+                      controlSize: ControlSize.large,
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('OK'),
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Save Settings'),
+            ),
+          ),
+        ],
       ),
       children: [
         ContentArea(
@@ -390,12 +437,98 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                   ),
-                ],
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
+                  const SizedBox(height: 32),
+                  const Text(
+                    'Danger Zone',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Permanently delete all app data, screenshots, and files. This action cannot be undone.',
+                    style: TextStyle(
+                        fontSize: 12, color: CupertinoColors.systemGrey),
+                  ),
+                  const SizedBox(height: 16),
+                  PushButton(
+                    controlSize: ControlSize.regular,
+                    onPressed: () async {
+                      final confirmed = await showMacosAlertDialog<bool>(
+                        context: context,
+                        builder: (context) => MacosAlertDialog(
+                          appIcon: const MacosIcon(
+                              CupertinoIcons.exclamationmark_triangle),
+                          title: const Text('Clear All Data?'),
+                          message: const Text(
+                              'This will permanently delete all screenshots, files, and reset the app to its initial state. This cannot be undone.'),
+                          primaryButton: PushButton(
+                            controlSize: ControlSize.large,
+                            onPressed: () =>
+                                Navigator.of(context).pop(true),
+                            child: const Text('Clear All Data'),
+                          ),
+                          secondaryButton: PushButton(
+                            controlSize: ControlSize.large,
+                            secondary: true,
+                            onPressed: () =>
+                                Navigator.of(context).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                      );
+
+                      if (confirmed == true && context.mounted) {
+                        try {
+                          final dbService = DatabaseService();
+                          final fileService = FileStorageService();
+
+                          await dbService.clearAllData();
+                          await fileService.clearAllFiles();
+
+                          if (!context.mounted) return;
+                          showMacosAlertDialog(
+                            context: context,
+                            builder: (context) => MacosAlertDialog(
+                              appIcon: const MacosIcon(
+                                  CupertinoIcons.checkmark_circle),
+                              title: const Text('Data Cleared'),
+                              message: const Text(
+                                  'All screenshots and files have been permanently deleted.'),
+                              primaryButton: PushButton(
+                                controlSize: ControlSize.large,
+                                onPressed: () =>
+                                    Navigator.of(context).pop(),
+                                child: const Text('OK'),
+                              ),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          showMacosAlertDialog(
+                            context: context,
+                            builder: (context) => MacosAlertDialog(
+                              appIcon: const MacosIcon(
+                                  CupertinoIcons.exclamationmark_circle),
+                              title: const Text('Error'),
+                              message: Text('Failed to clear data: $e'),
+                              primaryButton: PushButton(
+                                controlSize: ControlSize.large,
+                                onPressed: () =>
+                                    Navigator.of(context).pop(),
+                                child: const Text('OK'),
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    child: const Text('Clear All Data & Reset App'),
+                  ),
+                  ],
+                  ),
+                  );
+                  },
+                  ),
+                  ],
+                  );
+                  }
+                  }

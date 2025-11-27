@@ -63,11 +63,11 @@ class ScreenshotGrid extends ConsumerWidget {
             context: context,
             screenshot: screenshot,
             isSelected: isSelected,
-          );
-        } catch (e) {
-          debugPrint('Error building grid item at index $index: $e');
-          return const SizedBox.shrink();
-        }
+            );
+              } catch (e) {
+                debugPrint('Error building grid item at index $index: $e');
+                return const SizedBox.shrink();
+              }
       },
     );
   }
@@ -91,7 +91,7 @@ class ScreenshotGrid extends ConsumerWidget {
               } else {
                 newSelection.add(screenshot.id);
               }
-              onSelectionChanged!(newSelection);
+              onSelectionChanged?.call(newSelection);
             }
           : null,
     );

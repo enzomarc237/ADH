@@ -664,7 +664,17 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     );
   }
 
-  Widget _buildInsightItem(String label, String value) {
+  Widget _buildInsightItem(String label, dynamic value) {
+    String displayValue;
+    
+    if (value is List) {
+      displayValue = value.join(', ');
+    } else if (value is Map) {
+      displayValue = value.toString();
+    } else {
+      displayValue = value?.toString() ?? '';
+    }
+    
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Column(
@@ -680,7 +690,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
           ),
           const SizedBox(height: 2),
           Text(
-            value,
+            displayValue,
             style: const TextStyle(fontSize: 11),
           ),
         ],

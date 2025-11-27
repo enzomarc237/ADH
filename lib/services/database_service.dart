@@ -122,4 +122,24 @@ class DatabaseService {
     final db = await database;
     await db.close();
   }
+
+  Future<void> clearAllData() async {
+    final db = await database;
+    await db.delete('screenshot_tags');
+    await db.delete('screenshot_categories');
+    await db.delete('design_specifications');
+    await db.delete('screenshots');
+    await db.delete('tags');
+    await db.delete('categories');
+  }
+
+  Future<void> deleteDatabase() async {
+    final appDir = await getApplicationSupportDirectory();
+    final dbPath = join(appDir.path, 'ai_design_hub.db');
+    final file = File(dbPath);
+    if (await file.exists()) {
+      await file.delete();
+    }
+    _database = null;
+  }
 }
