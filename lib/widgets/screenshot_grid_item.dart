@@ -162,10 +162,10 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     // Description
-                    if (widget.screenshot.description != null) ...[
+                    if (widget.screenshot.description?.isNotEmpty == true) ...[
                       const SizedBox(height: 4),
                       Text(
-                        widget.screenshot.description!,
+                        widget.screenshot.description ?? '',
                         style: const TextStyle(
                           fontSize: 12,
                           color: CupertinoColors.systemGrey,
@@ -230,7 +230,15 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
     );
   }
 
-  Widget _buildImageWidget(String imagePath) {
+  Widget _buildImageWidget(String? imagePath) {
+    if (imagePath == null || imagePath.isEmpty) {
+      return const Icon(
+        CupertinoIcons.photo,
+        size: 48,
+        color: CupertinoColors.systemGrey,
+      );
+    }
+
     try {
       final file = File(imagePath);
       return Image.file(
