@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/screenshot.dart';
 import '../providers/screenshot_provider.dart';
@@ -45,10 +44,11 @@ final screenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
 /// Main filtered screenshots provider that composes all filters
 /// Watches all filter state and returns filtered results
 final filteredScreenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
-  final query = ref.watch(searchQueryProvider);
-  final selectedTags = ref.watch(selectedTagsProvider);
-  final categoryId = ref.watch(selectedCategoryIdProvider);
-  final favoritesOnly = ref.watch(showFavoritesOnlyProvider);
+  // Watch all filter state to trigger updates
+  ref.watch(searchQueryProvider);
+  ref.watch(selectedTagsProvider);
+  ref.watch(selectedCategoryIdProvider);
+  ref.watch(showFavoritesOnlyProvider);
 
   // Get the provider instance (will be passed in from the widget layer)
   // For now, return a filtered version based on state
