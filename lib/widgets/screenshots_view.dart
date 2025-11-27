@@ -11,6 +11,7 @@ import 'tag_filter_bar.dart';
 import 'grid_keyboard_handler.dart';
 import 'screenshot_grid_drop_target.dart';
 import 'screenshot_grid.dart';
+import 'selection_toolbar.dart';
 
 /// Wrapper widget that acts as a ConsumerWidget to enable Riverpod provider access
 class ScreenshotsView extends ConsumerWidget {
@@ -57,6 +58,29 @@ class ScreenshotsView extends ConsumerWidget {
             availableCategories: screenshotProvider.categories,
             onFilterChanged: () {
               // Riverpod handles state updates automatically
+            },
+          ),
+        // Selection toolbar (shows when items selected)
+        if (selectedScreenshots.isNotEmpty)
+          SelectionToolbar(
+            onDeleteSelected: () {
+              _handleDeleteSelected(
+                context,
+                screenshotProvider,
+                selectedScreenshots.toList(),
+                ref,
+              );
+            },
+            onFavoriteSelected: () {
+              _handleFavoriteSelected(
+                context,
+                screenshotProvider,
+                selectedScreenshots.toList(),
+                ref,
+              );
+            },
+            onClearSelection: () {
+              ref.read(selectedScreenshotsProvider.notifier).state = {};
             },
           ),
         // Grid content
@@ -201,6 +225,39 @@ class ScreenshotsView extends ConsumerWidget {
           ),
         ),
       );
+    }
+  }
+
+  /// Handle batch favorite
+  void _handleFavoriteSelected(
+    BuildContext context,
+    ScreenshotProvider provider,
+    List<String> ids,
+    WidgetRef ref,
+  ) async {
+    try {
+      await provider.favoriteScreenshots(ids, true);
+      ref.read(selectedScreenshotsProvider.notifier).state = {};
+
+      if (context.mounted) {
+        showMacosAlertDialog(
+          context: context,
+          builder: (context) => MacosAlertDialog(
+            appIcon: const MacosIcon(CupertinoIcons.heart_fill),
+            title: const Text('Added to Favorites'),
+            message: Text('${ids.length} screenshot(s) added to favorites'),
+            primaryButton: PushButton(
+              controlSize: ControlSize.large,
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        _showErrorDialog(context, 'Failed to favorite: $e');
+      }
     }
   }
 
