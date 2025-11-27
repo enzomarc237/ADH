@@ -80,10 +80,16 @@ class ScreenshotProvider extends ChangeNotifier {
 
     try {
       final offset = page * _pageSize;
+      
+      // Build filter params
+      final tagsFilter = _selectedTags.isEmpty ? null : _selectedTags;
+      final categoriesFilter = _selectedCategories.isEmpty ? null : _selectedCategories;
+      final queryFilter = _searchQuery?.isEmpty ?? true ? null : _searchQuery;
+
       final screenshots = await _repository.getAllScreenshots(
-        tags: _selectedTags.isEmpty ? null : _selectedTags,
-        categories: _selectedCategories.isEmpty ? null : _selectedCategories,
-        titleQuery: _searchQuery,
+        tags: tagsFilter,
+        categories: categoriesFilter,
+        titleQuery: queryFilter,
         limit: _pageSize,
         offset: offset,
       );
@@ -93,11 +99,11 @@ class ScreenshotProvider extends ChangeNotifier {
           .where((s) => s.id.isNotEmpty && s.imagePath.isNotEmpty)
           .toList();
 
-      // Get total count for pagination
+      // Get total count for pagination (respects same filters)
       final totalCount = await _repository.getScreenshotsCount(
-        tags: _selectedTags.isEmpty ? null : _selectedTags,
-        categories: _selectedCategories.isEmpty ? null : _selectedCategories,
-        titleQuery: _searchQuery,
+        tags: tagsFilter,
+        categories: categoriesFilter,
+        titleQuery: queryFilter,
       );
 
       _totalCount = totalCount;
@@ -338,16 +344,19 @@ class ScreenshotProvider extends ChangeNotifier {
 
   void setSearchQuery(String? query) {
     _searchQuery = query;
+    // Reset pagination when filter changes
     loadScreenshots();
   }
 
   void setSelectedTags(List<String> tags) {
     _selectedTags = tags;
+    // Reset pagination when filter changes
     loadScreenshots();
   }
 
   void setSelectedCategories(List<String> categories) {
     _selectedCategories = categories;
+    // Reset pagination when filter changes
     loadScreenshots();
   }
 

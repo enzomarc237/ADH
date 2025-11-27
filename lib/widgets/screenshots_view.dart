@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'package:provider/provider.dart';
-import '../models/screenshot.dart';
 import '../providers/screenshot_provider.dart';
 import '../providers/screenshot_providers.dart';
 import 'screenshot_search_bar.dart';
@@ -30,18 +29,19 @@ class ScreenshotsView extends ConsumerWidget {
     final screenshotProvider = context.watch<ScreenshotProvider>();
 
     // Watch filter state from Riverpod
-    final searchQuery = ref.watch(searchQueryProvider);
-    final selectedTags = ref.watch(selectedTagsProvider);
+    // (These trigger provider reload when changed, even though not directly used here)
+    ref.watch(searchQueryProvider);
+    ref.watch(selectedTagsProvider);
     final showFavoritesOnly = ref.watch(showFavoritesOnlyProvider);
     final selectedScreenshots = ref.watch(selectedScreenshotsProvider);
 
-    // Get filtered screenshots based on current filter state
-    final filteredScreenshots = _getFilteredScreenshots(
-      screenshotProvider.screenshots,
-      searchQuery,
-      selectedTags,
-      showFavoritesOnly,
-    );
+    // Filtering is now done at database level in provider
+    // Only apply client-side filtering for favorites
+    final filteredScreenshots = showFavoritesOnly
+        ? screenshotProvider.screenshots
+            .where((s) => s.isFavorite)
+            .toList()
+        : screenshotProvider.screenshots;
 
     return Column(
       children: [
@@ -135,41 +135,7 @@ class ScreenshotsView extends ConsumerWidget {
     );
   }
 
-  /// Filter screenshots based on current filter state
-  List<Screenshot> _getFilteredScreenshots(
-    List<Screenshot> screenshots,
-    String searchQuery,
-    List<String> selectedTags,
-    bool showFavoritesOnly,
-  ) {
-    return screenshots.where((screenshot) {
-      // Filter by favorites
-      if (showFavoritesOnly && !screenshot.isFavorite) {
-        return false;
-      }
 
-      // Filter by search query
-      if (searchQuery.isNotEmpty) {
-        final query = searchQuery.toLowerCase();
-        final title = screenshot.title?.toLowerCase() ?? '';
-        final description = screenshot.description?.toLowerCase() ?? '';
-        if (!title.contains(query) && !description.contains(query)) {
-          return false;
-        }
-      }
-
-      // Filter by tags (must have at least one selected tag)
-      if (selectedTags.isNotEmpty) {
-        final hasTag =
-            selectedTags.any((tag) => screenshot.tags.contains(tag));
-        if (!hasTag) {
-          return false;
-        }
-      }
-
-      return true;
-    }).toList();
-  }
 
   /// Handle file drop imports
   void _handleFilesDropped(
