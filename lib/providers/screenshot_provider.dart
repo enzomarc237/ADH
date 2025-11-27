@@ -58,13 +58,19 @@ class ScreenshotProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _screenshots = await _repository.getAllScreenshots(
+      final screenshots = await _repository.getAllScreenshots(
         tags: _selectedTags.isEmpty ? null : _selectedTags,
         categories: _selectedCategories.isEmpty ? null : _selectedCategories,
         titleQuery: _searchQuery,
       );
+      
+      // Filter out invalid screenshots (missing id or imagePath)
+      _screenshots = screenshots
+          .where((s) => s.id.isNotEmpty && s.imagePath.isNotEmpty)
+          .toList();
     } catch (e) {
       debugPrint('Error loading screenshots: $e');
+      _screenshots = [];
     }
 
     _isLoading = false;
