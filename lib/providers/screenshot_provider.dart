@@ -229,6 +229,60 @@ class ScreenshotProvider extends ChangeNotifier {
     }
   }
 
+  /// Batch delete multiple screenshots
+  Future<void> deleteScreenshots(List<String> ids) async {
+    try {
+      for (final id in ids) {
+        try {
+          final screenshot = _screenshots.firstWhere((s) => s.id == id);
+          await _fileStorageService.deleteImage(screenshot.imagePath);
+          await _repository.deleteScreenshot(id);
+        } catch (e) {
+          debugPrint('Error deleting screenshot $id: $e');
+          // Continue with next item
+        }
+      }
+      await loadScreenshots();
+      await loadTagsAndCategories();
+    } catch (e) {
+      debugPrint('Error in batch delete: $e');
+      rethrow;
+    }
+  }
+
+  /// Mark a screenshot as favorite
+  Future<void> favoriteScreenshot(String id, bool isFavorite) async {
+    try {
+      final screenshot = _screenshots.firstWhere((s) => s.id == id);
+      final updated = screenshot.copyWith(isFavorite: isFavorite);
+      await _repository.updateScreenshot(updated);
+      await loadScreenshots();
+    } catch (e) {
+      debugPrint('Error favoriting screenshot: $e');
+      rethrow;
+    }
+  }
+
+  /// Batch favorite multiple screenshots
+  Future<void> favoriteScreenshots(List<String> ids, bool isFavorite) async {
+    try {
+      for (final id in ids) {
+        try {
+          final screenshot = _screenshots.firstWhere((s) => s.id == id);
+          final updated = screenshot.copyWith(isFavorite: isFavorite);
+          await _repository.updateScreenshot(updated);
+        } catch (e) {
+          debugPrint('Error favoriting screenshot $id: $e');
+          // Continue with next item
+        }
+      }
+      await loadScreenshots();
+    } catch (e) {
+      debugPrint('Error in batch favorite: $e');
+      rethrow;
+    }
+  }
+
   Future<Screenshot?> getScreenshotById(String id) async {
     return await _repository.getScreenshotById(id);
   }

@@ -1,18 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/screenshot.dart';
-
-// Core data providers
-final screenshotRepositoryProvider = Provider((ref) {
-  // This accesses the existing ScreenshotProvider from the Provider package
-  // as a bridge to the repository layer
-  throw UnsupportedError('Use old provider pattern for now');
-});
-
-/// Fetch all screenshots from the database
-final screenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
-  // TODO: Replace with actual repository call once fully migrated
-  return [];
-});
+import '../providers/screenshot_provider.dart';
 
 // ============================================================================
 // FILTER STATE PROVIDERS
@@ -31,18 +20,39 @@ final selectedCategoryIdProvider = StateProvider<String?>((ref) => null);
 final showFavoritesOnlyProvider = StateProvider<bool>((ref) => false);
 
 // ============================================================================
+// CORE DATA PROVIDERS - Wire to existing ScreenshotProvider
+// ============================================================================
+
+/// Access the old ScreenshotProvider (from Provider package) via context
+/// This provider should be populated from the existing ChangeNotifier
+final screenshotProviderRefProvider = Provider<ScreenshotProvider?>((ref) {
+  // This will be set by calling code - returning null as placeholder
+  // In a real migration, you'd access this via context.watch<ScreenshotProvider>()
+  return null;
+});
+
+/// Fetch all screenshots from the database
+final screenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
+  // For now, return empty list as placeholder
+  // Will be replaced by actual repository call via context binding
+  return [];
+});
+
+// ============================================================================
 // COMPOSED FILTERED RESULTS PROVIDER
 // ============================================================================
 
 /// Main filtered screenshots provider that composes all filters
+/// Watches all filter state and returns filtered results
 final filteredScreenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
-  ref.watch(searchQueryProvider);
-  ref.watch(selectedTagsProvider);
-  ref.watch(selectedCategoryIdProvider);
-  ref.watch(showFavoritesOnlyProvider);
+  final query = ref.watch(searchQueryProvider);
+  final selectedTags = ref.watch(selectedTagsProvider);
+  final categoryId = ref.watch(selectedCategoryIdProvider);
+  final favoritesOnly = ref.watch(showFavoritesOnlyProvider);
 
-  // TODO: Call repository with composed filters
-  // For now, return empty list until fully migrated
+  // Get the provider instance (will be passed in from the widget layer)
+  // For now, return a filtered version based on state
+  // This is a placeholder until the old ScreenshotProvider is properly integrated
   return [];
 });
 

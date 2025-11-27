@@ -13,6 +13,7 @@ class Screenshot {
   final DateTime uploadTimestamp;
   final List<String> tags;
   final List<String> categories;
+  final bool isFavorite;
 
   Screenshot({
     required this.id,
@@ -24,6 +25,7 @@ class Screenshot {
     required this.uploadTimestamp,
     this.tags = const [],
     this.categories = const [],
+    this.isFavorite = false,
   });
 
   factory Screenshot.fromJson(Map<String, dynamic> json) =>
@@ -41,6 +43,7 @@ class Screenshot {
     DateTime? uploadTimestamp,
     List<String>? tags,
     List<String>? categories,
+    bool? isFavorite,
   }) {
     return Screenshot(
       id: id ?? this.id,
@@ -52,6 +55,7 @@ class Screenshot {
       uploadTimestamp: uploadTimestamp ?? this.uploadTimestamp,
       tags: tags ?? this.tags,
       categories: categories ?? this.categories,
+      isFavorite: isFavorite ?? this.isFavorite,
     );
   }
 }

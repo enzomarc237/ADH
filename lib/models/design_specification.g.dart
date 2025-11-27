@@ -9,16 +9,16 @@ part of 'design_specification.dart';
 DesignSpecification _$DesignSpecificationFromJson(Map<String, dynamic> json) =>
     DesignSpecification(
       id: json['id'] as String,
-      screenshotId: json['screenshot_id'] as String,
-      layoutStructure: json['layout_structure'] == null
+      screenshotId: json['screenshotId'] as String,
+      layoutStructure: json['layoutStructure'] == null
           ? null
           : LayoutStructure.fromJson(
-              json['layout_structure'] as Map<String, dynamic>),
-      uiComponents: (json['ui_components'] as List<dynamic>?)
+              json['layoutStructure'] as Map<String, dynamic>),
+      uiComponents: (json['uiComponents'] as List<dynamic>?)
               ?.map((e) => UiComponent.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
-      colorPalette: (json['color_palette'] as List<dynamic>?)
+      colorPalette: (json['colorPalette'] as List<dynamic>?)
               ?.map((e) => ColorInfo.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
@@ -26,23 +26,23 @@ DesignSpecification _$DesignSpecificationFromJson(Map<String, dynamic> json) =>
               ?.map((e) => TypographyStyle.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
-      generalDesignInfo: json['general_design_info'] as Map<String, dynamic>?,
-      analysisTimestamp: DateTime.parse(json['analysis_timestamp'] as String),
-      analysisEngineVersion: json['analysis_engine_version'] as String?,
+      generalDesignInfo: json['generalDesignInfo'] as Map<String, dynamic>?,
+      analysisTimestamp: DateTime.parse(json['analysisTimestamp'] as String),
+      analysisEngineVersion: json['analysisEngineVersion'] as String?,
     );
 
 Map<String, dynamic> _$DesignSpecificationToJson(
         DesignSpecification instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'screenshot_id': instance.screenshotId,
-      'layout_structure': instance.layoutStructure?.toJson(),
-      'ui_components': instance.uiComponents.map((e) => e.toJson()).toList(),
-      'color_palette': instance.colorPalette.map((e) => e.toJson()).toList(),
-      'typography': instance.typography.map((e) => e.toJson()).toList(),
-      'general_design_info': instance.generalDesignInfo,
-      'analysis_timestamp': instance.analysisTimestamp.toIso8601String(),
-      'analysis_engine_version': instance.analysisEngineVersion,
+      'screenshotId': instance.screenshotId,
+      'layoutStructure': instance.layoutStructure,
+      'uiComponents': instance.uiComponents,
+      'colorPalette': instance.colorPalette,
+      'typography': instance.typography,
+      'generalDesignInfo': instance.generalDesignInfo,
+      'analysisTimestamp': instance.analysisTimestamp.toIso8601String(),
+      'analysisEngineVersion': instance.analysisEngineVersion,
     };
 
 LayoutStructure _$LayoutStructureFromJson(Map<String, dynamic> json) =>
@@ -62,9 +62,9 @@ Map<String, dynamic> _$LayoutStructureToJson(LayoutStructure instance) =>
 UiComponent _$UiComponentFromJson(Map<String, dynamic> json) => UiComponent(
       type: json['type'] as String,
       label: json['label'] as String?,
-      boundingBox: json['bounding_box'] == null
+      boundingBox: json['boundingBox'] == null
           ? null
-          : BoundingBox.fromJson(json['bounding_box'] as Map<String, dynamic>),
+          : BoundingBox.fromJson(json['boundingBox'] as Map<String, dynamic>),
       properties: json['properties'] as Map<String, dynamic>?,
     );
 
@@ -72,7 +72,7 @@ Map<String, dynamic> _$UiComponentToJson(UiComponent instance) =>
     <String, dynamic>{
       'type': instance.type,
       'label': instance.label,
-      'bounding_box': instance.boundingBox?.toJson(),
+      'boundingBox': instance.boundingBox,
       'properties': instance.properties,
     };
 
@@ -94,37 +94,37 @@ Map<String, dynamic> _$BoundingBoxToJson(BoundingBox instance) =>
 ColorInfo _$ColorInfoFromJson(Map<String, dynamic> json) => ColorInfo(
       hex: json['hex'] as String,
       role: json['role'] as String?,
-      usageContext: json['usage_context'] as String?,
+      usageContext: json['usageContext'] as String?,
       proportion: (json['proportion'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$ColorInfoToJson(ColorInfo instance) => <String, dynamic>{
       'hex': instance.hex,
       'role': instance.role,
-      'usage_context': instance.usageContext,
+      'usageContext': instance.usageContext,
       'proportion': instance.proportion,
     };
 
 TypographyStyle _$TypographyStyleFromJson(Map<String, dynamic> json) =>
     TypographyStyle(
-      fontFamily: json['font_family'] as String?,
-      fontSizePx: (json['font_size_px'] as num?)?.toDouble(),
-      fontWeight: json['font_weight'],
-      fontStyle: json['font_style'] as String?,
-      lineHeightRatio: (json['line_height_ratio'] as num?)?.toDouble(),
-      colorHex: json['color_hex'] as String?,
-      sampleText: json['sample_text'] as String?,
+      fontFamily: json['fontFamily'] as String?,
+      fontSizePx: (json['fontSizePx'] as num?)?.toDouble(),
+      fontWeight: json['fontWeight'],
+      fontStyle: json['fontStyle'] as String?,
+      lineHeightRatio: (json['lineHeightRatio'] as num?)?.toDouble(),
+      colorHex: json['colorHex'] as String?,
+      sampleText: json['sampleText'] as String?,
       context: json['context'] as String?,
     );
 
 Map<String, dynamic> _$TypographyStyleToJson(TypographyStyle instance) =>
     <String, dynamic>{
-      'font_family': instance.fontFamily,
-      'font_size_px': instance.fontSizePx,
-      'font_weight': instance.fontWeight,
-      'font_style': instance.fontStyle,
-      'line_height_ratio': instance.lineHeightRatio,
-      'color_hex': instance.colorHex,
-      'sample_text': instance.sampleText,
+      'fontFamily': instance.fontFamily,
+      'fontSizePx': instance.fontSizePx,
+      'fontWeight': instance.fontWeight,
+      'fontStyle': instance.fontStyle,
+      'lineHeightRatio': instance.lineHeightRatio,
+      'colorHex': instance.colorHex,
+      'sampleText': instance.sampleText,
       'context': instance.context,
     };

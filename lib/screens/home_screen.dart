@@ -8,11 +8,7 @@ import '../providers/screenshot_provider.dart';
 import '../services/mcp_server_service.dart';
 import 'screenshot_detail_screen.dart';
 import 'settings_screen.dart';
-import '../widgets/screenshot_grid.dart';
-import '../widgets/screenshot_search_bar.dart';
-import '../widgets/tag_filter_bar.dart';
-import '../widgets/grid_keyboard_handler.dart';
-import '../widgets/screenshot_grid_drop_target.dart';
+import '../widgets/screenshots_view.dart';
 
 class AppSidebarItem {
   final String label;
@@ -222,90 +218,14 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         ContentArea(
           builder: (context, scrollController) {
-            return Column(
-              children: [
-                // Search bar with real-time filter
-                ScreenshotSearchBar(
-                  onSearchChanged: () {
-                    // Trigger provider update here if needed
-                  },
-                ),
-                // Tag filter bar
-                if (provider.tags.isNotEmpty)
-                  TagFilterBar(
-                    availableTags: provider.tags,
-                    availableCategories: provider.categories,
-                    onFilterChanged: () {
-                      // Trigger provider update here if needed
-                    },
-                  ),
-                Expanded(
-                  child: provider.isLoading
-                      ? const Center(child: ProgressCircle())
-                      : provider.screenshots.isEmpty
-                          ? _buildEmptyState()
-                          : GridKeyboardHandler(
-                              onPasteDetected: () =>
-                                  _showUploadDialog(context),
-                              onDeletePressed: () {
-                                // Handle delete of selected items
-                              },
-                              onSelectAll: () {
-                                // Handle select all
-                              },
-                              child: ScreenshotGridDropTarget(
-                                screenshots: provider.screenshots,
-                                onTap: (screenshot) {
-                                  _navigateToDetail(context, screenshot.id);
-                                },
-                                onFilesDropped: (paths) {
-                                  // Handle file drop import
-                                },
-                                gridBuilder: (context, isDraggingOver) {
-                                  return ScreenshotGrid(
-                                    screenshots: provider.screenshots,
-                                    onTap: (screenshot) {
-                                      _navigateToDetail(
-                                          context, screenshot.id);
-                                    },
-                                  );
-                                },
-                              ),
-                            ),
-                ),
-              ],
+            return ScreenshotsView(
+              onUploadRequested: () => _showUploadDialog(context),
+              onScreenshotSelected: (screenshotId) =>
+                  _navigateToDetail(context, screenshotId),
             );
           },
         ),
       ],
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const MacosIcon(
-            CupertinoIcons.photo_on_rectangle,
-            size: 64,
-            color: CupertinoColors.systemGrey,
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'No screenshots yet',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text('Upload your first design screenshot to get started'),
-          const SizedBox(height: 16),
-          PushButton(
-            controlSize: ControlSize.large,
-            onPressed: () => _showUploadDialog(context),
-            child: const Text('Upload Screenshot'),
-          ),
-        ],
-      ),
     );
   }
 

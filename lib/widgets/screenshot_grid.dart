@@ -9,6 +9,8 @@ class ScreenshotGrid extends ConsumerWidget {
   final Function(Screenshot) onTap;
   final VoidCallback? onFavorite;
   final VoidCallback? onDelete;
+  final Set<String>? selectedIds;
+  final Function(Set<String>)? onSelectionChanged;
 
   const ScreenshotGrid({
     super.key,
@@ -16,6 +18,8 @@ class ScreenshotGrid extends ConsumerWidget {
     required this.onTap,
     this.onFavorite,
     this.onDelete,
+    this.selectedIds,
+    this.onSelectionChanged,
   });
 
   @override
@@ -30,11 +34,25 @@ class ScreenshotGrid extends ConsumerWidget {
       itemCount: screenshots.length,
       itemBuilder: (context, index) {
         final screenshot = screenshots[index];
+        final isSelected = selectedIds?.contains(screenshot.id) ?? false;
+
         return ScreenshotGridItem(
           screenshot: screenshot,
           onTap: () => onTap(screenshot),
           onFavorite: onFavorite,
           onDelete: onDelete,
+          isSelected: isSelected,
+          onSelectionChanged: onSelectionChanged != null
+              ? () {
+                  final newSelection = Set<String>.from(selectedIds ?? {});
+                  if (isSelected) {
+                    newSelection.remove(screenshot.id);
+                  } else {
+                    newSelection.add(screenshot.id);
+                  }
+                  onSelectionChanged!(newSelection);
+                }
+              : null,
         );
       },
     );
