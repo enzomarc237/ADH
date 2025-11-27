@@ -29,9 +29,30 @@ class DatabaseService {
 
     return await openDatabase(
       dbPath,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    // For v1 → v2: Add missing indexes
+    if (oldVersion < 2) {
+      try {
+        await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_categories_name ON categories(name)');
+        await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_screenshot_upload_timestamp ON screenshots(upload_timestamp DESC)');
+        await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_screenshot_title ON screenshots(title)');
+        await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_screenshot_description ON screenshots(description)');
+        await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_design_specs_screenshot ON design_specifications(screenshot_id)');
+      } catch (e) {
+        // Indexes may already exist, ignore errors
+      }
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -105,9 +126,12 @@ class DatabaseService {
     ''');
 
     // Create indexes for better query performance
-    await db.execute(
-        'CREATE INDEX idx_screenshot_creation_date ON screenshots(creation_date)');
+    // Primary lookup indexes
     await db.execute('CREATE INDEX idx_tags_name ON tags(name)');
+    await db.execute(
+        'CREATE INDEX idx_categories_name ON categories(name)');
+    
+    // Foreign key lookup indexes (for JOINs)
     await db.execute(
         'CREATE INDEX idx_screenshot_tags_screenshot ON screenshot_tags(screenshot_id)');
     await db.execute(
@@ -116,6 +140,22 @@ class DatabaseService {
         'CREATE INDEX idx_screenshot_categories_screenshot ON screenshot_categories(screenshot_id)');
     await db.execute(
         'CREATE INDEX idx_screenshot_categories_category ON screenshot_categories(category_id)');
+    
+    // Sorting and filtering indexes
+    await db.execute(
+        'CREATE INDEX idx_screenshot_upload_timestamp ON screenshots(upload_timestamp DESC)');
+    await db.execute(
+        'CREATE INDEX idx_screenshot_creation_date ON screenshots(creation_date)');
+    
+    // Text search indexes (for LIKE queries)
+    await db.execute(
+        'CREATE INDEX idx_screenshot_title ON screenshots(title)');
+    await db.execute(
+        'CREATE INDEX idx_screenshot_description ON screenshots(description)');
+    
+    // Design specs indexes
+    await db.execute(
+        'CREATE INDEX idx_design_specs_screenshot ON design_specifications(screenshot_id)');
   }
 
   Future<void> close() async {
