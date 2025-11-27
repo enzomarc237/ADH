@@ -1,7 +1,7 @@
-import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/screenshot.dart';
+import 'cached_screenshot_image.dart';
 
 class ScreenshotGridItem extends ConsumerStatefulWidget {
   final Screenshot screenshot;
@@ -251,19 +251,11 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
     }
 
     try {
-      final file = File(imagePath);
-      return Image.file(
-        file,
+      return CachedScreenshotImage(
+        imagePath: imagePath,
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
-        errorBuilder: (context, error, stackTrace) {
-          return const Icon(
-            CupertinoIcons.photo,
-            size: 48,
-            color: CupertinoColors.systemGrey,
-          );
-        },
       );
     } catch (e) {
       return const Icon(

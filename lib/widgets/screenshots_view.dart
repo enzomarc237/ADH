@@ -10,7 +10,7 @@ import 'screenshot_search_bar.dart';
 import 'tag_filter_bar.dart';
 import 'grid_keyboard_handler.dart';
 import 'screenshot_grid_drop_target.dart';
-import 'screenshot_grid.dart';
+import 'paginated_screenshot_grid.dart';
 import 'selection_toolbar.dart';
 
 /// Wrapper widget that acts as a ConsumerWidget to enable Riverpod provider access
@@ -114,18 +114,20 @@ class ScreenshotsView extends ConsumerWidget {
                           _handleFilesDropped(context, screenshotProvider, paths);
                         },
                         gridBuilder: (context, isDraggingOver) {
-                          return ScreenshotGrid(
-                            screenshots: filteredScreenshots,
-                            selectedIds: selectedScreenshots,
-                            onTap: (screenshot) {
-                              onScreenshotSelected(screenshot.id);
-                            },
-                            onSelectionChanged: (ids) {
-                              ref.read(selectedScreenshotsProvider.notifier).state =
-                                  ids;
-                            },
-                          );
-                        },
+                            return PaginatedScreenshotGrid(
+                              screenshots: filteredScreenshots,
+                              selectedIds: selectedScreenshots,
+                              isLoading: screenshotProvider.isLoading,
+                              hasMorePages: screenshotProvider.hasMorePages,
+                              onTap: (screenshot) {
+                                onScreenshotSelected(screenshot.id);
+                              },
+                              onSelectionChanged: (ids) {
+                                ref.read(selectedScreenshotsProvider.notifier).state =
+                                    ids;
+                              },
+                            );
+                          },
                       ),
                     ),
         ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'screenshot.g.dart';
@@ -58,4 +59,33 @@ class Screenshot {
       isFavorite: isFavorite ?? this.isFavorite,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Screenshot &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          description == other.description &&
+          imagePath == other.imagePath &&
+          creationDate == other.creationDate &&
+          sourceUrl == other.sourceUrl &&
+          uploadTimestamp == other.uploadTimestamp &&
+          listEquals(tags, other.tags) &&
+          listEquals(categories, other.categories) &&
+          isFavorite == other.isFavorite;
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      description.hashCode ^
+      imagePath.hashCode ^
+      creationDate.hashCode ^
+      sourceUrl.hashCode ^
+      uploadTimestamp.hashCode ^
+      tags.hashCode ^
+      categories.hashCode ^
+      isFavorite.hashCode;
 }

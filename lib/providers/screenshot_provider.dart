@@ -25,6 +25,12 @@ class ScreenshotProvider extends ChangeNotifier {
   List<String> _tags = [];
   List<String> _categories = [];
 
+  // Pagination
+  int _pageSize = 50;
+  int _currentPage = 0;
+  int _totalCount = 0;
+  bool _hasMorePages = true;
+
   ScreenshotProvider({
     required DatabaseService databaseService,
     required SettingsProvider settingsProvider,
@@ -42,6 +48,9 @@ class ScreenshotProvider extends ChangeNotifier {
   List<String> get selectedCategories => _selectedCategories;
   List<String> get tags => _tags;
   List<String> get categories => _categories;
+  int get totalCount => _totalCount;
+  bool get hasMorePages => _hasMorePages;
+  int get pageSize => _pageSize;
 
   Future<void> loadTagsAndCategories() async {
     try {
@@ -54,23 +63,52 @@ class ScreenshotProvider extends ChangeNotifier {
   }
 
   Future<void> loadScreenshots() async {
+    _currentPage = 0;
+    _screenshots = [];
+    _hasMorePages = true;
+    await _loadPage(0);
+  }
+
+  Future<void> loadMoreScreenshots() async {
+    if (!_hasMorePages || _isLoading) return;
+    await _loadPage(_currentPage + 1);
+  }
+
+  Future<void> _loadPage(int page) async {
     _isLoading = true;
     notifyListeners();
 
     try {
+      final offset = page * _pageSize;
       final screenshots = await _repository.getAllScreenshots(
         tags: _selectedTags.isEmpty ? null : _selectedTags,
         categories: _selectedCategories.isEmpty ? null : _selectedCategories,
         titleQuery: _searchQuery,
+        limit: _pageSize,
+        offset: offset,
       );
-      
+
       // Filter out invalid screenshots (missing id or imagePath)
-      _screenshots = screenshots
+      final validScreenshots = screenshots
           .where((s) => s.id.isNotEmpty && s.imagePath.isNotEmpty)
           .toList();
+
+      // Get total count for pagination
+      final totalCount = await _repository.getScreenshotsCount(
+        tags: _selectedTags.isEmpty ? null : _selectedTags,
+        categories: _selectedCategories.isEmpty ? null : _selectedCategories,
+        titleQuery: _searchQuery,
+      );
+
+      _totalCount = totalCount;
+      _currentPage = page;
+      _screenshots.addAll(validScreenshots);
+      _hasMorePages = (_currentPage + 1) * _pageSize < _totalCount;
     } catch (e) {
-      debugPrint('Error loading screenshots: $e');
-      _screenshots = [];
+      debugPrint('Error loading page $page: $e');
+      if (_currentPage == 0) {
+        _screenshots = [];
+      }
     }
 
     _isLoading = false;

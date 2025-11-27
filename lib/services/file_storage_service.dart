@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:image/image.dart' as img;
 
 class FileStorageService {
   final _uuid = const Uuid();
@@ -32,7 +34,36 @@ class FileStorageService {
     final newPath = join(imagesDir, filename);
 
     await imageFile.copy(newPath);
+    
+    // Generate thumbnail asynchronously
+    unawaited(_generateThumbnail(newPath));
+    
     return newPath;
+  }
+
+  Future<void> _generateThumbnail(String imagePath) async {
+    try {
+      final imageFile = File(imagePath);
+      if (!await imageFile.exists()) return;
+
+      // Read image bytes
+      final bytes = await imageFile.readAsBytes();
+      img.Image? image = img.decodeImage(bytes);
+      if (image == null) return;
+
+      // Resize to 150x150 for thumbnail
+      final thumbnail = img.copyResize(image,
+          width: 150,
+          height: 150,
+          interpolation: img.Interpolation.linear);
+
+      // Save thumbnail
+      final thumbPath = await getThumbnailPath(imagePath);
+      final thumbFile = File(thumbPath);
+      await thumbFile.writeAsBytes(img.encodePng(thumbnail));
+    } catch (e) {
+      debugPrint('Error generating thumbnail for $imagePath: $e');
+    }
   }
 
   Future<String> getThumbnailPath(String imagePath) async {
