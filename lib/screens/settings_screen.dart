@@ -7,6 +7,7 @@ import '../providers/settings_provider.dart';
 import '../services/mcp_server_service.dart';
 import '../services/database_service.dart';
 import '../services/file_storage_service.dart';
+import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -57,7 +58,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     builder: (context) => MacosAlertDialog(
                       appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
                       title: const Text('Settings Saved'),
-                      message: const Text('All settings have been saved successfully.'),
+                      message: const Text(
+                          'All settings have been saved successfully.'),
                       primaryButton: PushButton(
                         controlSize: ControlSize.large,
                         onPressed: () => Navigator.of(context).pop(),
@@ -77,7 +79,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   builder: (context) => MacosAlertDialog(
                     appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
                     title: const Text('Settings Saved'),
-                    message: const Text('All settings have been saved successfully.'),
+                    message: const Text(
+                        'All settings have been saved successfully.'),
                     primaryButton: PushButton(
                       controlSize: ControlSize.large,
                       onPressed: () => Navigator.of(context).pop(),
@@ -100,9 +103,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
+                    'Appearance',
+                    style: AppTheme.headingMedium(context),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: 120,
+                        child: Text('Theme:'),
+                      ),
+                      MacosPopupButton<ThemeMode>(
+                        value: settingsProvider.themeMode,
+                        onChanged: (ThemeMode? newMode) {
+                          if (newMode != null) {
+                            settingsProvider.setThemeMode(newMode);
+                          }
+                        },
+                        items: const [
+                          MacosPopupMenuItem<ThemeMode>(
+                            value: ThemeMode.system,
+                            child: Text('System'),
+                          ),
+                          MacosPopupMenuItem<ThemeMode>(
+                            value: ThemeMode.light,
+                            child: Text('Light'),
+                          ),
+                          MacosPopupMenuItem<ThemeMode>(
+                            value: ThemeMode.dark,
+                            child: Text('Dark'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
                     'MCP Server Configuration',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: AppTheme.headingMedium(context),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -116,8 +155,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         height: 12,
                         decoration: BoxDecoration(
                           color: mcpServer.isRunning
-                              ? CupertinoColors.systemGreen
-                              : CupertinoColors.systemGrey,
+                              ? AppTheme.of(context).success
+                              : AppTheme.of(context).textMuted,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -177,15 +216,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   const SizedBox(height: 32),
-                  const Text(
+                  Text(
                     'API Keys',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: AppTheme.headingMedium(context),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'API keys are used to authenticate AI agents connecting to the MCP server.',
-                    style: TextStyle(
-                        fontSize: 12, color: CupertinoColors.systemGrey),
+                    style: AppTheme.bodySmall(context),
                   ),
                   const SizedBox(height: 16),
                   PushButton(
@@ -232,13 +270,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: CupertinoColors.systemGrey6,
+                                  color: AppTheme.of(context).backgroundSidebar,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   key,
-                                  style: const TextStyle(
-                                      fontFamily: 'monospace', fontSize: 11),
+                                  style: TextStyle(
+                                      fontFamily: 'monospace',
+                                      fontSize: 11,
+                                      color: AppTheme.of(context).textPrimary),
                                 ),
                               ),
                             ),
@@ -288,15 +328,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     }),
                   ],
                   const SizedBox(height: 32),
-                  const Text(
+                  Text(
                     'LLM Configuration',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: AppTheme.headingMedium(context),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Configure AI providers for image analysis (OCR, component detection, design insights).',
-                    style: TextStyle(
-                        fontSize: 12, color: CupertinoColors.systemGrey),
+                    style: AppTheme.bodySmall(context),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -438,15 +477,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   const SizedBox(height: 32),
-                  const Text(
+                  Text(
                     'Danger Zone',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: AppTheme.headingMedium(context)
+                        .copyWith(color: AppTheme.of(context).error),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Permanently delete all app data, screenshots, and files. This action cannot be undone.',
-                    style: TextStyle(
-                        fontSize: 12, color: CupertinoColors.systemGrey),
+                    style: AppTheme.bodySmall(context),
                   ),
                   const SizedBox(height: 16),
                   PushButton(
@@ -462,15 +501,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'This will permanently delete all screenshots, files, and reset the app to its initial state. This cannot be undone.'),
                           primaryButton: PushButton(
                             controlSize: ControlSize.large,
-                            onPressed: () =>
-                                Navigator.of(context).pop(true),
+                            onPressed: () => Navigator.of(context).pop(true),
                             child: const Text('Clear All Data'),
                           ),
                           secondaryButton: PushButton(
                             controlSize: ControlSize.large,
                             secondary: true,
-                            onPressed: () =>
-                                Navigator.of(context).pop(false),
+                            onPressed: () => Navigator.of(context).pop(false),
                             child: const Text('Cancel'),
                           ),
                         ),
@@ -495,8 +532,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   'All screenshots and files have been permanently deleted.'),
                               primaryButton: PushButton(
                                 controlSize: ControlSize.large,
-                                onPressed: () =>
-                                    Navigator.of(context).pop(),
+                                onPressed: () => Navigator.of(context).pop(),
                                 child: const Text('OK'),
                               ),
                             ),
@@ -512,8 +548,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               message: Text('Failed to clear data: $e'),
                               primaryButton: PushButton(
                                 controlSize: ControlSize.large,
-                                onPressed: () =>
-                                    Navigator.of(context).pop(),
+                                onPressed: () => Navigator.of(context).pop(),
                                 child: const Text('OK'),
                               ),
                             ),
@@ -523,12 +558,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                     child: const Text('Clear All Data & Reset App'),
                   ),
-                  ],
-                  ),
-                  );
-                  },
-                  ),
-                  ],
-                  );
-                  }
-                  }
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}

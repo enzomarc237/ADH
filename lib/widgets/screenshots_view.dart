@@ -11,6 +11,7 @@ import 'grid_keyboard_handler.dart';
 import 'screenshot_grid_drop_target.dart';
 import 'paginated_screenshot_grid.dart';
 import 'selection_toolbar.dart';
+import '../theme/app_theme.dart';
 
 /// Wrapper widget that acts as a ConsumerWidget to enable Riverpod provider access
 class ScreenshotsView extends ConsumerWidget {
@@ -38,82 +39,83 @@ class ScreenshotsView extends ConsumerWidget {
     // Filtering is now done at database level in provider
     // Only apply client-side filtering for favorites
     final filteredScreenshots = showFavoritesOnly
-        ? screenshotProvider.screenshots
-            .where((s) => s.isFavorite)
-            .toList()
+        ? screenshotProvider.screenshots.where((s) => s.isFavorite).toList()
         : screenshotProvider.screenshots;
 
-    return Column(
-      children: [
-        // Search bar with real-time filter
-        ScreenshotSearchBar(
-          onSearchChanged: () {
-            // Riverpod handles state updates automatically
-          },
-        ),
-        // Tag filter bar
-        if (screenshotProvider.tags.isNotEmpty)
-          TagFilterBar(
-            availableTags: screenshotProvider.tags,
-            availableCategories: screenshotProvider.categories,
-            onFilterChanged: () {
+    return Container(
+      color: AppTheme.of(context).backgroundLight,
+      child: Column(
+        children: [
+          // Search bar with real-time filter
+          ScreenshotSearchBar(
+            onSearchChanged: () {
               // Riverpod handles state updates automatically
             },
           ),
-        // Selection toolbar (shows when items selected)
-        if (selectedScreenshots.isNotEmpty)
-          SelectionToolbar(
-            onDeleteSelected: () {
-              _handleDeleteSelected(
-                context,
-                screenshotProvider,
-                selectedScreenshots.toList(),
-                ref,
-              );
-            },
-            onFavoriteSelected: () {
-              _handleFavoriteSelected(
-                context,
-                screenshotProvider,
-                selectedScreenshots.toList(),
-                ref,
-              );
-            },
-            onClearSelection: () {
-              ref.read(selectedScreenshotsProvider.notifier).state = {};
-            },
-          ),
-        // Grid content
-        Expanded(
-          child: screenshotProvider.isLoading
-              ? const Center(child: ProgressCircle())
-              : filteredScreenshots.isEmpty
-                  ? _buildEmptyState(context)
-                  : GridKeyboardHandler(
-                      onPasteDetected: onUploadRequested,
-                      onDeletePressed: () {
-                        if (selectedScreenshots.isNotEmpty) {
-                          _handleDeleteSelected(
-                            context,
-                            screenshotProvider,
-                            selectedScreenshots.toList(),
-                            ref,
-                          );
-                        }
-                      },
-                      onSelectAll: () {
-                        ref.read(selectedScreenshotsProvider.notifier).state =
-                            filteredScreenshots.map((s) => s.id).toSet();
-                      },
-                      child: ScreenshotGridDropTarget(
-                        screenshots: filteredScreenshots,
-                        onTap: (screenshot) {
-                          onScreenshotSelected(screenshot.id);
+          // Tag filter bar
+          if (screenshotProvider.tags.isNotEmpty)
+            TagFilterBar(
+              availableTags: screenshotProvider.tags,
+              availableCategories: screenshotProvider.categories,
+              onFilterChanged: () {
+                // Riverpod handles state updates automatically
+              },
+            ),
+          // Selection toolbar (shows when items selected)
+          if (selectedScreenshots.isNotEmpty)
+            SelectionToolbar(
+              onDeleteSelected: () {
+                _handleDeleteSelected(
+                  context,
+                  screenshotProvider,
+                  selectedScreenshots.toList(),
+                  ref,
+                );
+              },
+              onFavoriteSelected: () {
+                _handleFavoriteSelected(
+                  context,
+                  screenshotProvider,
+                  selectedScreenshots.toList(),
+                  ref,
+                );
+              },
+              onClearSelection: () {
+                ref.read(selectedScreenshotsProvider.notifier).state = {};
+              },
+            ),
+          // Grid content
+          Expanded(
+            child: screenshotProvider.isLoading
+                ? const Center(child: ProgressCircle())
+                : filteredScreenshots.isEmpty
+                    ? _buildEmptyState(context)
+                    : GridKeyboardHandler(
+                        onPasteDetected: onUploadRequested,
+                        onDeletePressed: () {
+                          if (selectedScreenshots.isNotEmpty) {
+                            _handleDeleteSelected(
+                              context,
+                              screenshotProvider,
+                              selectedScreenshots.toList(),
+                              ref,
+                            );
+                          }
                         },
-                        onFilesDropped: (paths) {
-                          _handleFilesDropped(context, screenshotProvider, paths);
+                        onSelectAll: () {
+                          ref.read(selectedScreenshotsProvider.notifier).state =
+                              filteredScreenshots.map((s) => s.id).toSet();
                         },
-                        gridBuilder: (context, isDraggingOver) {
+                        child: ScreenshotGridDropTarget(
+                          screenshots: filteredScreenshots,
+                          onTap: (screenshot) {
+                            onScreenshotSelected(screenshot.id);
+                          },
+                          onFilesDropped: (paths) {
+                            _handleFilesDropped(
+                                context, screenshotProvider, paths);
+                          },
+                          gridBuilder: (context, isDraggingOver) {
                             return PaginatedScreenshotGrid(
                               screenshots: filteredScreenshots,
                               selectedIds: selectedScreenshots,
@@ -123,19 +125,19 @@ class ScreenshotsView extends ConsumerWidget {
                                 onScreenshotSelected(screenshot.id);
                               },
                               onSelectionChanged: (ids) {
-                                ref.read(selectedScreenshotsProvider.notifier).state =
-                                    ids;
+                                ref
+                                    .read(selectedScreenshotsProvider.notifier)
+                                    .state = ids;
                               },
                             );
                           },
+                        ),
                       ),
-                    ),
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
-
-
 
   /// Handle file drop imports
   void _handleFilesDropped(
@@ -242,7 +244,8 @@ class ScreenshotsView extends ConsumerWidget {
       builder: (context) => MacosAlertDialog(
         appIcon: const MacosIcon(CupertinoIcons.trash),
         title: const Text('Delete Screenshots'),
-        message: Text('Delete ${ids.length} screenshot(s)? This cannot be undone.'),
+        message:
+            Text('Delete ${ids.length} screenshot(s)? This cannot be undone.'),
         primaryButton: PushButton(
           controlSize: ControlSize.large,
           onPressed: () async {
@@ -291,19 +294,22 @@ class ScreenshotsView extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const MacosIcon(
+          MacosIcon(
             CupertinoIcons.photo_on_rectangle,
             size: 64,
-            color: CupertinoColors.systemGrey,
+            color: AppTheme.of(context).textMuted,
           ),
-          const SizedBox(height: 16),
-          const Text(
+          SizedBox(height: AppTheme.spacingLg),
+          Text(
             'No screenshots yet',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: AppTheme.headingMedium(context),
           ),
-          const SizedBox(height: 8),
-          const Text('Upload your first design screenshot to get started'),
-          const SizedBox(height: 16),
+          SizedBox(height: AppTheme.spacingSm),
+          Text(
+            'Upload your first design screenshot to get started',
+            style: AppTheme.bodyMedium(context),
+          ),
+          SizedBox(height: AppTheme.spacingLg),
           PushButton(
             controlSize: ControlSize.large,
             onPressed: onUploadRequested,

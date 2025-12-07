@@ -9,6 +9,11 @@ import '../services/mcp_server_service.dart';
 import 'screenshot_detail_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/screenshots_view.dart';
+import '../widgets/dashboard_view.dart';
+import '../models/screenshot.dart';
+import '../widgets/storage_overview.dart';
+import '../widgets/user_profile_widget.dart';
+import '../theme/app_theme.dart';
 
 class AppSidebarItem {
   final String label;
@@ -58,7 +63,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ScreenshotProvider screenshotProvider,
     McpServerService mcpServer,
   ) {
-
     return MacosScaffold(
       children: [
         ResizablePane(
@@ -66,64 +70,75 @@ class _HomeScreenState extends State<HomeScreen> {
           startSize: 200,
           resizableSide: ResizableSide.right,
           builder: (context, scrollController) {
-            return Column(
-              children: [
-                Expanded(
-                  child: SidebarItems(
-                    currentIndex: _selectedIndex,
-                    onChanged: (index) {
-                      if (sidebarItems[index].isHeader) return;
-                      setState(() {
-                        _selectedIndex = index;
-                      });
-                    },
-                    items: sidebarItems.map((item) {
-                      if (item.isHeader) {
+            return Container(
+              color: AppTheme.of(context).backgroundSidebar,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SidebarItems(
+                      currentIndex: _selectedIndex,
+                      onChanged: (index) {
+                        if (sidebarItems[index].isHeader) return;
+                        setState(() {
+                          _selectedIndex = index;
+                        });
+                      },
+                      items: sidebarItems.map((item) {
+                        if (item.isHeader) {
+                          return SidebarItem(
+                            label: Text(item.label),
+                          );
+                        }
                         return SidebarItem(
+                          leading: MacosIcon(item.icon!),
                           label: Text(item.label),
                         );
-                      }
-                      return SidebarItem(
-                        leading: MacosIcon(item.icon!),
-                        label: Text(item.label),
-                      );
-                    }).toList(),
+                      }).toList(),
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'MCP Server',
-                        style: TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: mcpServer.isRunning
-                                  ? CupertinoColors.systemGreen
-                                  : CupertinoColors.systemGrey,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            mcpServer.isRunning ? 'Running' : 'Stopped',
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ],
+                  // Storage Overview widget
+                  StorageOverview(
+                    usedGB: _calculateStorageUsed(screenshotProvider),
+                    totalGB: 200,
+                    onUpgradePressed: () {
+                      // TODO: Implement upgrade flow
+                    },
                   ),
-                ),
-              ],
+                  // MCP Server status
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.spacingLg,
+                        vertical: AppTheme.spacingSm),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: mcpServer.isRunning
+                                ? AppTheme.of(context).success
+                                : AppTheme.of(context).textMuted,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: AppTheme.spacingSm),
+                        Text(
+                          'MCP: ${mcpServer.isRunning ? 'Running' : 'Stopped'}',
+                          style: AppTheme.bodySmall(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // User profile widget
+                  UserProfileWidget(
+                    userName: 'Real Kind',
+                    organizationName: 'RK Organization',
+                    onOptionsPressed: () {
+                      // TODO: Implement options menu
+                    },
+                  ),
+                ],
+              ),
             );
           },
         ),
@@ -141,9 +156,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<AppSidebarItem> _buildSidebarItems(ScreenshotProvider provider) {
     return [
-      const AppSidebarItem(
+      AppSidebarItem(
         label: 'Dashboard',
         icon: CupertinoIcons.home,
+        view: _buildDashboardView(provider),
       ),
       AppSidebarItem(
         label: 'Design Specifications',
@@ -229,6 +245,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildDashboardView(ScreenshotProvider provider) {
+    // Get recent screenshots (sorted by date, limit to 8)
+    final recentScreenshots = List<Screenshot>.from(provider.screenshots)
+      ..sort((a, b) => b.creationDate.compareTo(a.creationDate));
+
+    return DashboardView(
+      userName: 'Designer', // TODO: Get from user preferences
+      totalScreenshots: provider.screenshots.length,
+      favoriteCount: provider.screenshots.where((s) => s.isFavorite).length,
+      categoryCount: provider.categories.length,
+      tagCount: provider.tags.length,
+      categories: provider.categories,
+      recentScreenshots: recentScreenshots.take(8).toList(),
+      onUploadPressed: () => _showUploadDialog(context),
+      onCreatePressed: () {
+        // TODO: Implement create folder/collection dialog
+      },
+      onScreenshotTap: (screenshot) =>
+          _navigateToDetail(context, screenshot.id),
+    );
+  }
+
   void _showUploadDialog(BuildContext context) {
     showMacosAlertDialog(
       context: context,
@@ -243,6 +281,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ScreenshotDetailScreen(screenshotId: screenshotId),
       ),
     );
+  }
+
+  /// Calculate approximate storage used based on screenshots
+  double _calculateStorageUsed(ScreenshotProvider provider) {
+    // Estimate ~2MB per screenshot on average
+    return provider.screenshots.length * 2.0 / 1024; // Convert to GB
   }
 }
 
@@ -285,23 +329,23 @@ class _UploadDialogState extends State<UploadDialog> {
               controller: _titleController,
               placeholder: 'Title',
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppTheme.spacingMd),
             MacosTextField(
               controller: _descriptionController,
               placeholder: 'Description',
               maxLines: 3,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppTheme.spacingMd),
             MacosTextField(
               controller: _tagsController,
               placeholder: 'Tags (comma-separated)',
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppTheme.spacingMd),
             MacosTextField(
               controller: _categoriesController,
               placeholder: 'Categories (comma-separated)',
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppTheme.spacingMd),
             MacosTextField(
               controller: _sourceUrlController,
               placeholder: 'Source URL (optional)',

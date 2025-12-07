@@ -11,6 +11,7 @@ import 'services/tray_manager_handler.dart';
 import 'providers/screenshot_provider.dart';
 import 'providers/settings_provider.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,11 +83,13 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settingsProvider = context.watch<SettingsProvider>();
+
     return MacosApp(
-      title: 'AI Design Inspiration Hub',
-      theme: MacosThemeData.light(),
-      darkTheme: MacosThemeData.dark(),
-      themeMode: ThemeMode.system,
+      title: 'ADH Dashboard',
+      theme: AppTheme.getMacosThemeData(Brightness.light),
+      darkTheme: AppTheme.getMacosThemeData(Brightness.dark),
+      themeMode: settingsProvider.themeMode,
       debugShowCheckedModeBanner: false,
       home: const HomeScreen(),
     );

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../models/screenshot.dart';
 import '../models/design_specification.dart';
 import '../providers/screenshot_provider.dart';
+import '../theme/app_theme.dart';
 
 class ScreenshotDetailScreen extends StatefulWidget {
   final String screenshotId;
@@ -132,17 +133,18 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                        color: CupertinoColors.systemGreen,
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).success,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Analysis Complete',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
+                        color: AppTheme.of(context).textPrimary,
                       ),
                     ),
                   ],
@@ -150,9 +152,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                 const SizedBox(height: 4),
                 Text(
                   '${_designSpec!.colorPalette.length} colors, ${_designSpec!.uiComponents.length} components',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: CupertinoColors.systemGrey,
+                    color: AppTheme.of(context).textSecondary,
                   ),
                 ),
               ] else if (_isAnalyzing) ...[
@@ -161,27 +163,27 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                        color: CupertinoColors.systemBlue,
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).info,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Analyzing...',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
+                        color: AppTheme.of(context).textPrimary,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'AI processing in progress',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: CupertinoColors.systemGrey,
+                  style: AppTheme.bodySmall(context).copyWith(
+                    color: AppTheme.of(context).textSecondary,
                   ),
                 ),
               ] else ...[
@@ -190,27 +192,27 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                        color: CupertinoColors.systemOrange,
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).primaryOrange,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Ready to Analyze',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
+                        color: AppTheme.of(context).textPrimary,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Click Analyze button',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: CupertinoColors.systemGrey,
+                  style: AppTheme.bodySmall(context).copyWith(
+                    color: AppTheme.of(context).textSecondary,
                   ),
                 ),
               ],
@@ -237,11 +239,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     const SizedBox(width: 8),
                     Text(
                       'AI Analysis',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: MacosTheme.of(context).typography.headline.color,
-                      ),
+                      style: AppTheme.headingSmall(context),
                     ),
                   ],
                 ),
@@ -282,7 +280,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
               }
 
               if (_screenshot == null) {
-                return const Center(child: Text('Screenshot not found'));
+                return Center(
+                    child: Text('Screenshot not found',
+                        style: AppTheme.bodyMedium(context)));
               }
 
               return SingleChildScrollView(
@@ -308,7 +308,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     return Container(
       constraints: const BoxConstraints(maxHeight: 500),
       decoration: BoxDecoration(
-        border: Border.all(color: CupertinoColors.systemGrey5),
+        border: Border.all(color: AppTheme.of(context).borderLight),
         borderRadius: BorderRadius.circular(8),
       ),
       child: ClipRRect(
@@ -325,9 +325,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Metadata',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          style: AppTheme.headingMedium(context),
         ),
         const SizedBox(height: 16),
         _buildInfoRow('Title', _screenshot!.title ?? 'Untitled'),
@@ -355,14 +355,16 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
             width: 120,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: CupertinoColors.systemGrey,
+                color: AppTheme.of(context).textSecondary,
               ),
             ),
           ),
           Expanded(
-            child: Text(value),
+            child: Text(value,
+                style: AppTheme.bodyMedium(context)
+                    .copyWith(color: AppTheme.of(context).textPrimary)),
           ),
         ],
       ),
@@ -373,25 +375,22 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: CupertinoColors.systemGrey6.withValues(alpha: 0.5),
+        color: AppTheme.of(context).backgroundSidebar.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: CupertinoColors.systemGrey5),
+        border: Border.all(color: AppTheme.of(context).borderLight),
       ),
-      child: const Column(
+      child: Column(
         children: [
-          ProgressCircle(),
-          SizedBox(height: 16),
+          const ProgressCircle(),
+          const SizedBox(height: 16),
           Text(
             'Analyzing screenshot with AI...',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            style: AppTheme.headingSmall(context),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             'This may take a few moments',
-            style: TextStyle(
-              fontSize: 12,
-              color: CupertinoColors.systemGrey,
-            ),
+            style: AppTheme.bodySmall(context),
           ),
         ],
       ),
@@ -414,12 +413,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     return _buildColorChip(color);
                   }).toList(),
                 )
-              : const Text(
+              : Text(
                   'No colors detected',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: CupertinoColors.systemGrey,
-                  ),
+                  style: AppTheme.bodySmall(context),
                 ),
         ),
 
@@ -435,11 +431,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                   children: [
                     Text(
                       '${_designSpec!.uiComponents.length} components detected',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: CupertinoColors.systemGrey,
-                      ),
+                      style: AppTheme.bodySmall(context),
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
@@ -453,7 +445,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                             margin: const EdgeInsets.only(bottom: 6),
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: CupertinoColors.systemGrey6
+                              color: AppTheme.of(context)
+                                  .backgroundSidebar
                                   .withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(4),
                             ),
@@ -462,15 +455,13 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                               children: [
                                 Text(
                                   component.type,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTheme.labelMedium(context),
                                 ),
                                 if (component.label != null) ...[
                                   Text(
                                     component.label!,
-                                    style: const TextStyle(fontSize: 10),
+                                    style: AppTheme.bodySmall(context)
+                                        .copyWith(fontSize: 10),
                                   ),
                                 ],
                               ],
@@ -481,12 +472,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     ),
                   ],
                 )
-              : const Text(
+              : Text(
                   'No components detected',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: CupertinoColors.systemGrey,
-                  ),
+                  style: AppTheme.bodySmall(context),
                 ),
         ),
 
@@ -502,11 +490,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                   children: [
                     Text(
                       '${_designSpec!.typography.length} styles detected',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: CupertinoColors.systemGrey,
-                      ),
+                      style: AppTheme.bodySmall(context),
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
@@ -520,7 +504,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                             margin: const EdgeInsets.only(bottom: 4),
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: CupertinoColors.systemGrey6
+                              color: AppTheme.of(context)
+                                  .backgroundSidebar
                                   .withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(4),
                             ),
@@ -530,20 +515,20 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                                 if (typography.fontFamily != null)
                                   Text(
                                     typography.fontFamily!,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: AppTheme.labelMedium(context)
+                                        .copyWith(fontSize: 10),
                                   ),
                                 if (typography.fontSizePx != null)
                                   Text(
                                     '${typography.fontSizePx}px',
-                                    style: const TextStyle(fontSize: 9),
+                                    style: AppTheme.bodySmall(context)
+                                        .copyWith(fontSize: 9),
                                   ),
                                 if (typography.fontWeight != null)
                                   Text(
                                     typography.fontWeight!,
-                                    style: const TextStyle(fontSize: 9),
+                                    style: AppTheme.bodySmall(context)
+                                        .copyWith(fontSize: 9),
                                   ),
                               ],
                             ),
@@ -553,12 +538,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                     ),
                   ],
                 )
-              : const Text(
+              : Text(
                   'No typography detected',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: CupertinoColors.systemGrey,
-                  ),
+                  style: AppTheme.bodySmall(context),
                 ),
         ),
 
@@ -601,11 +583,12 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                 if (_designSpec!.generalDesignInfo!['llm_insights'] !=
                     null) ...[
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Key Insights:',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
+                      color: AppTheme.of(context).textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -615,7 +598,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                       padding: const EdgeInsets.only(bottom: 2),
                       child: Text(
                         '• $insight',
-                        style: const TextStyle(fontSize: 10),
+                        style:
+                            AppTheme.bodySmall(context).copyWith(fontSize: 10),
                       ),
                     ),
                   ),
@@ -628,10 +612,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
         const SizedBox(height: 16),
         Text(
           'Analyzed: ${_designSpec!.analysisTimestamp.toLocal().toString().split('.')[0]}',
-          style: const TextStyle(
-            fontSize: 10,
-            color: CupertinoColors.systemGrey,
-          ),
+          style: AppTheme.bodySmall(context).copyWith(fontSize: 10),
         ),
       ],
     );
@@ -651,9 +632,10 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
             const SizedBox(width: 6),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
+                color: AppTheme.of(context).textPrimary,
               ),
             ),
           ],
@@ -666,7 +648,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
 
   Widget _buildInsightItem(String label, dynamic value) {
     String displayValue;
-    
+
     if (value is List) {
       displayValue = value.join(', ');
     } else if (value is Map) {
@@ -674,7 +656,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     } else {
       displayValue = value?.toString() ?? '';
     }
-    
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Column(
@@ -682,16 +664,16 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
         children: [
           Text(
             '$label:',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: CupertinoColors.systemGrey,
+              color: AppTheme.of(context).textSecondary,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             displayValue,
-            style: const TextStyle(fontSize: 11),
+            style: AppTheme.bodySmall(context).copyWith(fontSize: 11),
           ),
         ],
       ),
@@ -702,17 +684,17 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: CupertinoColors.systemGrey6.withValues(alpha: 0.3),
+        color: AppTheme.of(context).backgroundSidebar.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: CupertinoColors.systemGrey5),
+        border: Border.all(color: AppTheme.of(context).borderLight),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           MacosIcon(
             CupertinoIcons.wand_stars,
             size: 32,
-            color: CupertinoColors.systemGrey,
+            color: AppTheme.of(context).textMuted,
           ),
           SizedBox(height: 12),
           Text(
@@ -725,7 +707,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
-              color: CupertinoColors.systemGrey,
+              color: AppTheme.of(context).textSecondary,
             ),
           ),
         ],
@@ -756,7 +738,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
           decoration: BoxDecoration(
             color: colorValue,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: CupertinoColors.systemGrey5, width: 2),
+            border:
+                Border.all(color: AppTheme.of(context).borderLight, width: 2),
           ),
           child: Center(
             child: Text(

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -43,6 +44,12 @@ class SettingsProvider extends ChangeNotifier {
   String get currentModel =>
       _llmProvider == LlmProvider.openai ? _openaiModel : _geminiModel;
 
+  // Theme Settings
+  static const String _themeModeKey = 'theme_mode';
+  ThemeMode _themeMode = ThemeMode.system;
+
+  ThemeMode get themeMode => _themeMode;
+
   SettingsProvider() {
     _loadSettings();
   }
@@ -61,6 +68,18 @@ class SettingsProvider extends ChangeNotifier {
     _openaiModel = prefs.getString(_openaiModelKey) ?? 'gpt-4o';
     _geminiModel = prefs.getString(_geminiModelKey) ?? 'gemini-1.5-flash';
 
+    // Load Theme settings
+    final themeModeIndex =
+        prefs.getInt(_themeModeKey) ?? 0; // Default to system (0)
+    // ThemeMode.system is usually index 0, light 1, dark 2.
+    // Let's ensure we map correctly.
+    // ThemeMode.system (0), ThemeMode.light (1), ThemeMode.dark (2)
+    if (themeModeIndex >= 0 && themeModeIndex < ThemeMode.values.length) {
+      _themeMode = ThemeMode.values[themeModeIndex];
+    } else {
+      _themeMode = ThemeMode.system;
+    }
+
     notifyListeners();
   }
 
@@ -75,6 +94,13 @@ class SettingsProvider extends ChangeNotifier {
     _mcpEnabled = enabled;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_mcpEnabledKey, enabled);
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_themeModeKey, mode.index);
     notifyListeners();
   }
 

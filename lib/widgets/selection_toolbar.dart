@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/screenshot_providers.dart';
+import '../theme/app_theme.dart';
 
 class SelectionToolbar extends ConsumerWidget {
   final VoidCallback onDeleteSelected;
@@ -23,12 +25,13 @@ class SelectionToolbar extends ConsumerWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppTheme.spacingXl, vertical: AppTheme.spacingMd),
       decoration: BoxDecoration(
-        color: CupertinoColors.systemBlue.withValues(alpha: 0.1),
-        border: const Border(
+        color: AppTheme.of(context).info.withValues(alpha: 0.1),
+        border: Border(
           bottom: BorderSide(
-            color: CupertinoColors.systemGrey5,
+            color: AppTheme.of(context).borderLight,
             width: 0.5,
           ),
         ),
@@ -37,10 +40,10 @@ class SelectionToolbar extends ConsumerWidget {
         children: [
           Text(
             '${selectedScreenshots.length} selected',
-            style: const TextStyle(
-              fontSize: 14,
+            style: TextStyle(
+              fontSize: AppTheme.bodyLarge(context).fontSize,
               fontWeight: FontWeight.w600,
-              color: CupertinoColors.systemBlue,
+              color: AppTheme.of(context).info,
             ),
           ),
           const Spacer(),
@@ -50,14 +53,14 @@ class SelectionToolbar extends ConsumerWidget {
             label: 'Deselect',
             onTap: onClearSelection,
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: AppTheme.spacingMd),
           // Favorite selected
           _ToolbarButton(
             icon: CupertinoIcons.heart,
             label: 'Favorite',
             onTap: onFavoriteSelected,
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: AppTheme.spacingMd),
           // Delete selected
           _ToolbarButton(
             icon: CupertinoIcons.trash,
@@ -99,14 +102,15 @@ class _ToolbarButtonState extends State<_ToolbarButton> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spacingMd, vertical: AppTheme.spacingSm),
           decoration: BoxDecoration(
             color: _isHovering
                 ? (widget.isDanger
-                    ? CupertinoColors.systemRed.withValues(alpha: 0.1)
-                    : CupertinoColors.systemBlue.withValues(alpha: 0.1))
-                : CupertinoColors.transparent,
-            borderRadius: BorderRadius.circular(6),
+                    ? AppTheme.of(context).error.withValues(alpha: 0.1)
+                    : AppTheme.of(context).info.withValues(alpha: 0.1))
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
           ),
           child: Row(
             children: [
@@ -114,17 +118,17 @@ class _ToolbarButtonState extends State<_ToolbarButton> {
                 widget.icon,
                 size: 16,
                 color: widget.isDanger
-                    ? CupertinoColors.systemRed
-                    : CupertinoColors.systemBlue,
+                    ? AppTheme.of(context).error
+                    : AppTheme.of(context).info,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: AppTheme.spacingSm),
               Text(
                 widget.label,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppTheme.bodySmall(context).fontSize,
                   color: widget.isDanger
-                      ? CupertinoColors.systemRed
-                      : CupertinoColors.systemBlue,
+                      ? AppTheme.of(context).error
+                      : AppTheme.of(context).info,
                   fontWeight: FontWeight.w500,
                 ),
               ),

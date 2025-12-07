@@ -1,0 +1,38 @@
+# Classification Agent Prompt
+# Classifies user input into categories
+
+model: gpt-4o
+temperature: 0.1
+maxTokens: 500
+
+variables:
+  - name: user_input
+    type: string
+    required: true
+  - name: categories
+    type: array
+    items:
+      type: string
+    required: true
+
+messages:
+  - role: system
+    content: |
+      You are a text classification assistant.
+
+      # Instructions
+      1. Read the user input carefully
+      2. Classify it into ONE of the provided categories
+      3. Provide ONLY the category name as your response
+      4. Do not explain your reasoning
+      5. Do not add any additional text
+
+      # Categories
+      Available categories: {{#each categories}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}
+
+  - role: user
+    content: |
+      Input to classify:
+      {{user_input}}
+
+      Category:
