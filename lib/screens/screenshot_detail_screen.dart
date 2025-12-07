@@ -110,6 +110,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     return MacosWindow(
       sidebar: Sidebar(
         minWidth: 280,
+        decoration: BoxDecoration(
+          color: AppTheme.of(context).backgroundSidebar,
+        ),
         builder: (context, scrollController) {
           return SidebarItems(
             currentIndex: 0,
@@ -223,6 +226,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
       endSidebar: Sidebar(
         minWidth: 380,
         maxWidth: 480,
+        decoration: BoxDecoration(
+          color: AppTheme.of(context).backgroundSidebar,
+        ),
         builder: (context, scrollController) {
           return SingleChildScrollView(
             controller: scrollController,
@@ -257,6 +263,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
         },
       ),
       child: MacosScaffold(
+        backgroundColor: AppTheme.of(context).backgroundLight,
         toolBar: ToolBar(
           leading: MacosBackButton(
             onPressed: () => Navigator.of(context).pop(),

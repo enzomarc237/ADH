@@ -44,6 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final mcpServer = context.read<McpServerService>();
 
     return MacosScaffold(
+      backgroundColor: AppTheme.of(context).backgroundLight,
       toolBar: ToolBar(
         title: const Text('Settings'),
         actions: [
