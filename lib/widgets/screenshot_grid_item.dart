@@ -130,13 +130,11 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                                     ),
                                   ),
                                 const Spacer(),
-                                // Favorite button
-                                if (widget.onFavorite != null)
-                                  _QuickActionButton(
-                                    icon: CupertinoIcons.heart,
-                                    isActive: false,
-                                    onTap: widget.onFavorite!,
-                                  ),
+                                _QuickActionButton(
+                                  icon: CupertinoIcons.heart,
+                                  isActive: widget.screenshot.isFavorite,
+                                  onTap: widget.onFavorite!,
+                                ),
                                 const SizedBox(width: 4),
                                 // Delete button
                                 if (widget.onDelete != null)

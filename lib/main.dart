@@ -13,8 +13,18 @@ import 'providers/settings_provider.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_theme.dart';
 
+/// This method initializes macos_window_utils and styles
+///  window.
+Future<void> _configureMacosWindowUtils() async {
+  const config = MacosWindowUtilsConfig(
+    toolbarStyle: NSWindowToolbarStyle.expanded,
+  );
+  await config.apply();
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _configureMacosWindowUtils();
 
   // Initialize window manager
   await windowManager.ensureInitialized();
@@ -23,9 +33,9 @@ void main() async {
     size: Size(1200, 800),
     minimumSize: Size(800, 600),
     center: true,
-    backgroundColor: Colors.transparent,
-    skipTaskbar: false,
-    titleBarStyle: TitleBarStyle.hidden,
+    // backgroundColor: Colors.transparent,
+    // skipTaskbar: false,
+    // titleBarStyle: TitleBarStyle.hidden,
     title: 'AI Design Inspiration Hub',
   );
 

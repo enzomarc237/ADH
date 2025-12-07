@@ -9,7 +9,7 @@ import 'screenshot_grid_item.dart';
 class PaginatedScreenshotGrid extends ConsumerStatefulWidget {
   final List<Screenshot> screenshots;
   final Function(Screenshot) onTap;
-  final VoidCallback? onFavorite;
+  final Function(Screenshot)? onFavorite;
   final VoidCallback? onDelete;
   final Set<String>? selectedIds;
   final Function(Set<String>)? onSelectionChanged;
@@ -142,7 +142,9 @@ class _PaginatedScreenshotGridState
     return ScreenshotGridItem(
       screenshot: screenshot,
       onTap: () => widget.onTap(screenshot),
-      onFavorite: widget.onFavorite,
+      onFavorite: widget.onFavorite != null
+          ? () => widget.onFavorite!(screenshot)
+          : null,
       onDelete: widget.onDelete,
       isSelected: isSelected,
       onSelectionChanged: widget.onSelectionChanged != null
@@ -173,5 +175,3 @@ class _PaginatedScreenshotGridState
     }
   }
 }
-
-

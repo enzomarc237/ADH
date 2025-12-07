@@ -6,7 +6,7 @@ import '../models/screenshot.dart';
 class ScreenshotGridDropTarget extends ConsumerStatefulWidget {
   final List<Screenshot> screenshots;
   final Function(Screenshot) onTap;
-  final VoidCallback? onFavorite;
+  final Function(Screenshot)? onFavorite;
   final VoidCallback? onDelete;
   final Function(List<String>) onFilesDropped;
   final Widget Function(BuildContext, bool) gridBuilder;
@@ -64,8 +64,8 @@ class _ScreenshotGridDropTargetState
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: CupertinoColors.systemBlue
-                            .withValues(alpha: 0.7),
+                        color:
+                            CupertinoColors.systemBlue.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -81,8 +81,9 @@ class _ScreenshotGridDropTargetState
     setState(() => _isDraggingOver = false);
 
     final imagePaths = files
-        .where((f) => f != null && _isImageFile(f.toString()))
-        .map((f) => f.toString())
+        .where((f) => f != null)
+        .map((f) => f.path as String)
+        .where((path) => _isImageFile(path))
         .toList();
 
     if (imagePaths.isNotEmpty) {

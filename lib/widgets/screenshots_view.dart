@@ -36,6 +36,14 @@ class ScreenshotsView extends ConsumerWidget {
     final showFavoritesOnly = ref.watch(showFavoritesOnlyProvider);
     final selectedScreenshots = ref.watch(selectedScreenshotsProvider);
 
+    // Listen to filter changes and update provider
+    ref.listen(searchQueryProvider, (_, next) {
+      screenshotProvider.setSearchQuery(next);
+    });
+    ref.listen(selectedTagsProvider, (_, next) {
+      screenshotProvider.setSelectedTags(next);
+    });
+
     // Filtering is now done at database level in provider
     // Only apply client-side filtering for favorites
     final filteredScreenshots = showFavoritesOnly
@@ -123,6 +131,10 @@ class ScreenshotsView extends ConsumerWidget {
                               hasMorePages: screenshotProvider.hasMorePages,
                               onTap: (screenshot) {
                                 onScreenshotSelected(screenshot.id);
+                              },
+                              onFavorite: (screenshot) {
+                                screenshotProvider.favoriteScreenshot(
+                                    screenshot.id, !screenshot.isFavorite);
                               },
                               onSelectionChanged: (ids) {
                                 ref
