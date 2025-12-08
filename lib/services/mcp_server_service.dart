@@ -8,11 +8,15 @@ import 'package:shelf_router/shelf_router.dart';
 import '../services/database_service.dart';
 import '../repositories/screenshot_repository.dart';
 import '../providers/settings_provider.dart';
+import 'llm_service.dart';
 import 'mcp/mcp_protocol_service.dart';
+import 'mcp/mcp_analytics.dart';
 
 class McpServerService {
   final DatabaseService _databaseService;
   final SettingsProvider _settingsProvider;
+  final LlmService? _llmService;
+  final McpToolsConfiguration _toolsConfig;
   late final ScreenshotRepository _repository;
   late final McpProtocolService _protocolService;
 
@@ -22,10 +26,18 @@ class McpServerService {
   McpServerService({
     required DatabaseService databaseService,
     required SettingsProvider settingsProvider,
+    LlmService? llmService,
+    McpToolsConfiguration toolsConfig = McpToolsConfiguration.all,
   })  : _databaseService = databaseService,
-        _settingsProvider = settingsProvider {
+        _settingsProvider = settingsProvider,
+        _llmService = llmService,
+        _toolsConfig = toolsConfig {
     _repository = ScreenshotRepository(_databaseService);
-    _protocolService = McpProtocolService(_repository);
+    _protocolService = McpProtocolService(
+      _repository,
+      llmService: _llmService,
+      toolsConfig: _toolsConfig,
+    );
   }
 
   bool get isRunning => _isRunning;
@@ -50,8 +62,19 @@ class McpServerService {
       return Response.ok(jsonEncode({
         'status': 'healthy',
         'service': 'AI Design Inspiration Hub MCP Server',
-        'protocol': 'mcp-sse'
+        'protocol': 'mcp-sse',
+        'version': '2.0.0',
+        'ai_enabled': _llmService != null,
+        'tools_config': _toolsConfig.name,
       }));
+    });
+
+    // Analytics endpoint
+    router.get('/mcp/analytics', (Request request) {
+      return Response.ok(
+        jsonEncode(McpAnalytics().getSummary()),
+        headers: {'Content-Type': 'application/json'},
+      );
     });
 
     final handler = const Pipeline()

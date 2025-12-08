@@ -46,10 +46,7 @@ void main() async {
 
   // Initialize tray manager
   try {
-    await trayManager.setIcon(
-      'assets/icons/tray_icon.png',
-      isTemplate: true,
-    );
+    await trayManager.setIcon('assets/icons/tray_icon.png');
     final trayHandler = TrayManagerHandler();
     await trayHandler.initialize();
   } catch (e) {
