@@ -39,6 +39,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final TextEditingController _searchController = TextEditingController();
+  bool _sidebarVisible = true;
 
   @override
   void dispose() {
@@ -63,8 +64,8 @@ class _HomeScreenState extends State<HomeScreen> {
     ScreenshotProvider screenshotProvider,
     McpServerService mcpServer,
   ) {
-    return MacosScaffold(
-      children: [
+    final children = <Widget>[
+      if (_sidebarVisible)
         ResizablePane(
           minSize: 200,
           startSize: 200,
@@ -89,6 +90,51 @@ class _HomeScreenState extends State<HomeScreen> {
                             label: Text(item.label),
                           );
                         }
+                        return SidebarItem(
+                          leading: MacosIcon(item.icon!),
+                          label: Text(item.label),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  // Storage Overview widget
+                  StorageOverview(
+                    screenshotProvider: screenshotProvider,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ContentArea(
+        builder: (context, scrollController) {
+          return IndexedStack(
+            index: _selectedIndex,
+            children: sidebarItems.map((item) => item.view).toList(),
+          );
+        },
+      ),
+    ];
+
+    return MacosScaffold(
+      toolBar: ToolBar(
+        title: const Text('ADH - Screenshot Analysis'),
+        actions: [
+          ToolBarIconButton(
+            label: _sidebarVisible ? 'Hide Sidebar' : 'Show Sidebar',
+            icon: MacosIcon(_sidebarVisible ? CupertinoIcons.sidebar_left : CupertinoIcons.sidebar_right),
+            onPressed: () {
+              setState(() {
+                _sidebarVisible = !_sidebarVisible;
+              });
+            },
+            showLabel: true,
+          ),
+        ],
+      ),
+      children: children,
+    );
+  }
                         return SidebarItem(
                           leading: MacosIcon(item.icon!),
                           label: Text(item.label),
