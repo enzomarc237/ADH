@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +7,7 @@ import '../models/screenshot.dart';
 import '../models/design_specification.dart';
 import '../providers/screenshot_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/cached_screenshot_image.dart';
 
 class ScreenshotDetailScreen extends StatefulWidget {
   final String screenshotId;
@@ -23,11 +23,43 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   DesignSpecification? _designSpec;
   bool _isLoading = true;
   bool _isAnalyzing = false;
+  final TransformationController _transformationController = TransformationController();
+  double _currentZoom = 1.0;
 
   @override
-  void initState() {
-    super.initState();
-    _loadData();
+  void dispose() {
+    _transformationController.dispose();
+    super.dispose();
+  }
+
+  void _onInteractionUpdate(ScaleUpdateDetails details) {
+    setState(() {
+      _currentZoom = _transformationController.value.getMaxScaleOnAxis();
+    });
+  }
+
+  void _zoomIn() {
+    final currentScale = _transformationController.value.getMaxScaleOnAxis();
+    final newScale = (currentScale * 1.2).clamp(0.5, 5.0);
+    _setZoom(newScale);
+  }
+
+  void _zoomOut() {
+    final currentScale = _transformationController.value.getMaxScaleOnAxis();
+    final newScale = (currentScale / 1.2).clamp(0.5, 5.0);
+    _setZoom(newScale);
+  }
+
+  void _resetZoom() {
+    _setZoom(1.0);
+  }
+
+  void _setZoom(double scale) {
+    _transformationController.value = Matrix4.diagonal3Values(scale, scale, 1.0);
+
+    setState(() {
+      _currentZoom = scale;
+    });
   }
 
   Future<void> _loadData() async {
@@ -312,19 +344,65 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   }
 
   Widget _buildImageSection() {
-    return Container(
-      constraints: const BoxConstraints(maxHeight: 500),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppTheme.of(context).borderLight),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.file(
-          File(_screenshot!.imagePath),
-          fit: BoxFit.contain,
+    return Column(
+      children: [
+        // Zoom Controls
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              PushButton(
+                controlSize: ControlSize.small,
+                onPressed: _zoomOut,
+                child: const MacosIcon(CupertinoIcons.minus),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${(_currentZoom * 100).round()}%',
+                style: AppTheme.bodySmall(context),
+              ),
+              const SizedBox(width: 8),
+              PushButton(
+                controlSize: ControlSize.small,
+                onPressed: _zoomIn,
+                child: const MacosIcon(CupertinoIcons.plus),
+              ),
+              const SizedBox(width: 16),
+              PushButton(
+                controlSize: ControlSize.small,
+                onPressed: _resetZoom,
+                child: const Text('Reset'),
+              ),
+            ],
+          ),
         ),
-      ),
+        // Image Viewer
+        Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.6,
+            minHeight: 200,
+          ),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppTheme.of(context).borderLight),
+            borderRadius: BorderRadius.circular(8),
+            color: AppTheme.of(context).backgroundLight,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: InteractiveViewer(
+              transformationController: _transformationController,
+              minScale: 0.5,
+              maxScale: 5.0,
+              onInteractionUpdate: _onInteractionUpdate,
+              child: CachedScreenshotImage(
+                imagePath: _screenshot!.imagePath,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -698,17 +776,16 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          MacosIcon(
-            CupertinoIcons.wand_stars,
-            size: 32,
-            color: AppTheme.of(context).textMuted,
-          ),
-          SizedBox(height: 12),
-          Text(
-            'No AI Analysis Yet',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-          ),
-          SizedBox(height: 8),
+           const MacosIcon(
+             CupertinoIcons.wand_stars,
+             size: 32,
+           ),
+           const SizedBox(height: 12),
+           const Text(
+             'No AI Analysis Yet',
+             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+           ),
+           const SizedBox(height: 8),
           Text(
             'Click the "Analyze" button in the toolbar to run AI-powered analysis on this screenshot.',
             textAlign: TextAlign.center,
