@@ -1,33 +1,14 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
 import '../providers/screenshot_provider.dart';
+import '../providers/settings_provider.dart';
 import '../services/mcp_server_service.dart';
 import 'screenshot_detail_screen.dart';
 import 'settings_screen.dart';
-import '../widgets/screenshots_view.dart';
-import '../widgets/dashboard_view.dart';
-import '../models/screenshot.dart';
-import '../widgets/storage_overview.dart';
-import '../widgets/user_profile_widget.dart';
-import '../theme/app_theme.dart';
-
-class AppSidebarItem {
-  final String label;
-  final IconData? icon;
-  final bool isHeader;
-  final Widget view;
-
-  const AppSidebarItem({
-    required this.label,
-    this.icon,
-    this.isHeader = false,
-    this.view = const Placeholder(),
-  });
-}
+import '../widgets/screenshot_grid.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,7 +20,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final TextEditingController _searchController = TextEditingController();
-  bool _sidebarVisible = true;
 
   @override
   void dispose() {
@@ -50,240 +30,123 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final screenshotProvider = context.watch<ScreenshotProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final mcpServer = context.read<McpServerService>();
 
-    final sidebarItems = _buildSidebarItems(screenshotProvider);
-
-    return ProviderScope(
-      child: _buildScaffold(sidebarItems, screenshotProvider, mcpServer),
-    );
-  }
-
-  Widget _buildScaffold(
-    List<AppSidebarItem> sidebarItems,
-    ScreenshotProvider screenshotProvider,
-    McpServerService mcpServer,
-  ) {
-    final children = <Widget>[
-      if (_sidebarVisible)
-        ResizablePane(
-          minSize: 200,
-          startSize: 200,
-          resizableSide: ResizableSide.right,
-          builder: (context, scrollController) {
-            return Container(
-              color: AppTheme.of(context).backgroundSidebar,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: SidebarItems(
-                      currentIndex: _selectedIndex,
-                      onChanged: (index) {
-                        if (sidebarItems[index].isHeader) return;
-                        setState(() {
-                          _selectedIndex = index;
-                        });
-                      },
-                      items: sidebarItems.map((item) {
-                        if (item.isHeader) {
-                          return SidebarItem(
-                            label: Text(item.label),
-                          );
-                        }
-                        return SidebarItem(
-                          leading: MacosIcon(item.icon!),
-                          label: Text(item.label),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  // Storage Overview widget
-                  StorageOverview(
-                    screenshotProvider: screenshotProvider,
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ContentArea(
+    return MacosWindow(
+      sidebar: Sidebar(
+        minWidth: 200,
         builder: (context, scrollController) {
-          return IndexedStack(
-            index: _selectedIndex,
-            children: sidebarItems.map((item) => item.view).toList(),
-          );
-        },
-      ),
-    ];
-
-    return MacosScaffold(
-      toolBar: ToolBar(
-        title: const Text('ADH - Screenshot Analysis'),
-        actions: [
-          ToolBarIconButton(
-            label: _sidebarVisible ? 'Hide Sidebar' : 'Show Sidebar',
-            icon: MacosIcon(_sidebarVisible ? CupertinoIcons.sidebar_left : CupertinoIcons.sidebar_right),
-            onPressed: () {
+          return SidebarItems(
+            currentIndex: _selectedIndex,
+            onChanged: (index) {
               setState(() {
-                _sidebarVisible = !_sidebarVisible;
+                _selectedIndex = index;
               });
             },
-            showLabel: true,
-          ),
-        ],
-      ),
-      children: children,
-    );
-  }
-                        return SidebarItem(
-                          leading: MacosIcon(item.icon!),
-                          label: Text(item.label),
-                        );
-                      }).toList(),
+            items: const [
+              SidebarItem(
+                leading: MacosIcon(CupertinoIcons.photo_on_rectangle),
+                label: Text('Screenshots'),
+              ),
+              SidebarItem(
+                leading: MacosIcon(CupertinoIcons.settings),
+                label: Text('Settings'),
+              ),
+            ],
+          );
+        },
+        bottom: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'MCP Server',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: mcpServer.isRunning
+                          ? CupertinoColors.systemGreen
+                          : CupertinoColors.systemGrey,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                  // Storage Overview widget
-                  StorageOverview(
-                    usedGB: _calculateStorageUsed(screenshotProvider),
-                    totalGB: 200,
-                    onUpgradePressed: () {
-                      // TODO: Implement upgrade flow
-                    },
-                  ),
-                  // MCP Server status
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: AppTheme.spacingLg,
-                        vertical: AppTheme.spacingSm),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: mcpServer.isRunning
-                                ? AppTheme.of(context).success
-                                : AppTheme.of(context).textMuted,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: AppTheme.spacingSm),
-                        Text(
-                          'MCP: ${mcpServer.isRunning ? 'Running' : 'Stopped'}',
-                          style: AppTheme.bodySmall(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // User profile widget
-                  UserProfileWidget(
-                    userName: 'Real Kind',
-                    organizationName: 'RK Organization',
-                    onOptionsPressed: () {
-                      // TODO: Implement options menu
-                    },
+                  const SizedBox(width: 8),
+                  Text(
+                    mcpServer.isRunning ? 'Running' : 'Stopped',
+                    style: const TextStyle(fontSize: 11),
                   ),
                 ],
               ),
-            );
-          },
+            ],
+          ),
         ),
-        ContentArea(
-          builder: (context, scrollController) {
-            return IndexedStack(
-              index: _selectedIndex,
-              children: sidebarItems.map((item) => item.view).toList(),
-            );
-          },
-        ),
-      ],
+      ),
+      child: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _buildScreenshotsView(screenshotProvider),
+          const SettingsScreen(),
+        ],
+      ),
     );
-  }
-
-  List<AppSidebarItem> _buildSidebarItems(ScreenshotProvider provider) {
-    return [
-      AppSidebarItem(
-        label: 'Dashboard',
-        icon: CupertinoIcons.home,
-        view: _buildDashboardView(provider),
-      ),
-      AppSidebarItem(
-        label: 'Design Specifications',
-        icon: CupertinoIcons.doc_text,
-        view: _buildScreenshotsView(provider),
-      ),
-      const AppSidebarItem(
-        label: 'Components',
-        icon: CupertinoIcons.square_on_square,
-      ),
-      const AppSidebarItem(
-        label: 'Colors',
-        icon: CupertinoIcons.color_filter,
-      ),
-      const AppSidebarItem(
-        label: 'Typography',
-        icon: CupertinoIcons.textformat,
-      ),
-      const AppSidebarItem(
-        label: 'Library',
-        isHeader: true,
-      ),
-      const AppSidebarItem(
-        label: 'Favorites',
-        icon: CupertinoIcons.star,
-      ),
-      const AppSidebarItem(
-        label: 'Archived',
-        icon: CupertinoIcons.archivebox,
-      ),
-      const AppSidebarItem(
-        label: 'Trash',
-        icon: CupertinoIcons.trash,
-      ),
-      if (provider.tags.isNotEmpty)
-        const AppSidebarItem(
-          label: 'Tags',
-          isHeader: true,
-        ),
-      ...provider.tags.map(
-        (tag) => AppSidebarItem(
-          label: tag,
-          icon: CupertinoIcons.tag,
-        ),
-      ),
-      if (provider.categories.isNotEmpty)
-        const AppSidebarItem(
-          label: 'Categories',
-          isHeader: true,
-        ),
-      ...provider.categories.map(
-        (category) => AppSidebarItem(
-          label: category,
-          icon: CupertinoIcons.folder,
-        ),
-      ),
-      const AppSidebarItem(
-        label: 'Settings',
-        icon: CupertinoIcons.settings,
-        view: SettingsScreen(),
-      ),
-    ];
   }
 
   Widget _buildScreenshotsView(ScreenshotProvider provider) {
     return MacosScaffold(
-      toolBar: const ToolBar(
-        title: Text('Design Specifications'),
+      toolBar: ToolBar(
+        title: const Text('AI Design Inspiration Hub'),
         titleWidth: 250,
-        actions: [],
+        actions: [
+          ToolBarIconButton(
+            label: 'Upload',
+            icon: const MacosIcon(CupertinoIcons.plus),
+            onPressed: () => _showUploadDialog(context),
+            showLabel: true,
+          ),
+          ToolBarIconButton(
+            label: 'Export',
+            icon: const MacosIcon(CupertinoIcons.arrow_down_doc),
+            onPressed: () => _handleExport(context),
+            showLabel: true,
+          ),
+        ],
       ),
       children: [
         ContentArea(
           builder: (context, scrollController) {
-            return ScreenshotsView(
-              onUploadRequested: () => _showUploadDialog(context),
-              onScreenshotSelected: (screenshotId) =>
-                  _navigateToDetail(context, screenshotId),
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: MacosSearchField(
+                    controller: _searchController,
+                    placeholder: 'Search screenshots...',
+                    onChanged: (value) {
+                      provider.setSearchQuery(value.isEmpty ? null : value);
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: provider.isLoading
+                      ? const Center(child: ProgressCircle())
+                      : provider.screenshots.isEmpty
+                          ? _buildEmptyState()
+                          : ScreenshotGrid(
+                              screenshots: provider.screenshots,
+                              onTap: (screenshot) {
+                                _navigateToDetail(context, screenshot.id);
+                              },
+                            ),
+                ),
+              ],
             );
           },
         ),
@@ -291,25 +154,31 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDashboardView(ScreenshotProvider provider) {
-    // Get recent screenshots (sorted by date, limit to 8)
-    final recentScreenshots = List<Screenshot>.from(provider.screenshots)
-      ..sort((a, b) => b.creationDate.compareTo(a.creationDate));
-
-    return DashboardView(
-      userName: 'Designer', // TODO: Get from user preferences
-      totalScreenshots: provider.screenshots.length,
-      favoriteCount: provider.screenshots.where((s) => s.isFavorite).length,
-      categoryCount: provider.categories.length,
-      tagCount: provider.tags.length,
-      categories: provider.categories,
-      recentScreenshots: recentScreenshots.take(8).toList(),
-      onUploadPressed: () => _showUploadDialog(context),
-      onCreatePressed: () {
-        // TODO: Implement create folder/collection dialog
-      },
-      onScreenshotTap: (screenshot) =>
-          _navigateToDetail(context, screenshot.id),
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const MacosIcon(
+            CupertinoIcons.photo_on_rectangle,
+            size: 64,
+            color: CupertinoColors.systemGrey,
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'No screenshots yet',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          const Text('Upload your first design screenshot to get started'),
+          const SizedBox(height: 16),
+          PushButton(
+            controlSize: ControlSize.large,
+            onPressed: () => _showUploadDialog(context),
+            child: const Text('Upload Screenshot'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -323,16 +192,76 @@ class _HomeScreenState extends State<HomeScreen> {
   void _navigateToDetail(BuildContext context, String screenshotId) {
     Navigator.of(context).push(
       CupertinoPageRoute(
-        builder: (context) =>
-            ScreenshotDetailScreen(screenshotId: screenshotId),
+        builder: (context) => ScreenshotDetailScreen(screenshotId: screenshotId),
       ),
     );
   }
 
-  /// Calculate approximate storage used based on screenshots
-  double _calculateStorageUsed(ScreenshotProvider provider) {
-    // Estimate ~2MB per screenshot on average
-    return provider.screenshots.length * 2.0 / 1024; // Convert to GB
+  Future<void> _handleExport(BuildContext context) async {
+    final provider = context.read<ScreenshotProvider>();
+    
+    if (provider.screenshots.isEmpty) {
+      showMacosAlertDialog(
+        context: context,
+        builder: (context) => MacosAlertDialog(
+          appIcon: const MacosIcon(CupertinoIcons.info),
+          title: const Text('No Screenshots'),
+          message: const Text('There are no screenshots to export.'),
+          primaryButton: PushButton(
+            controlSize: ControlSize.large,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ),
+      );
+      return;
+    }
+
+    final result = await FilePicker.platform.saveFile(
+      dialogTitle: 'Export Screenshots',
+      fileName: 'design_inspiration_export.json',
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+
+    if (result != null) {
+      try {
+        final exportService = provider.createExportService();
+        await exportService.exportAll(result);
+        
+        if (context.mounted) {
+          showMacosAlertDialog(
+            context: context,
+            builder: (context) => MacosAlertDialog(
+              appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
+              title: const Text('Export Successful'),
+              message: Text('Exported ${provider.screenshots.length} screenshots to $result'),
+              primaryButton: PushButton(
+                controlSize: ControlSize.large,
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('OK'),
+              ),
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          showMacosAlertDialog(
+            context: context,
+            builder: (context) => MacosAlertDialog(
+              appIcon: const MacosIcon(CupertinoIcons.xmark_circle),
+              title: const Text('Export Failed'),
+              message: Text('Failed to export: $e'),
+              primaryButton: PushButton(
+                controlSize: ControlSize.large,
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('OK'),
+              ),
+            ),
+          );
+        }
+      }
+    }
   }
 }
 
@@ -375,23 +304,23 @@ class _UploadDialogState extends State<UploadDialog> {
               controller: _titleController,
               placeholder: 'Title',
             ),
-            SizedBox(height: AppTheme.spacingMd),
+            const SizedBox(height: 12),
             MacosTextField(
               controller: _descriptionController,
               placeholder: 'Description',
               maxLines: 3,
             ),
-            SizedBox(height: AppTheme.spacingMd),
+            const SizedBox(height: 12),
             MacosTextField(
               controller: _tagsController,
               placeholder: 'Tags (comma-separated)',
             ),
-            SizedBox(height: AppTheme.spacingMd),
+            const SizedBox(height: 12),
             MacosTextField(
               controller: _categoriesController,
               placeholder: 'Categories (comma-separated)',
             ),
-            SizedBox(height: AppTheme.spacingMd),
+            const SizedBox(height: 12),
             MacosTextField(
               controller: _sourceUrlController,
               placeholder: 'Source URL (optional)',
@@ -430,7 +359,6 @@ class _UploadDialogState extends State<UploadDialog> {
 
       try {
         final file = File(result.files.single.path!);
-        if (!mounted) return;
         final provider = context.read<ScreenshotProvider>();
 
         final tags = _tagsController.text
@@ -448,14 +376,10 @@ class _UploadDialogState extends State<UploadDialog> {
         await provider.uploadScreenshot(
           file,
           title: _titleController.text.isEmpty ? null : _titleController.text,
-          description: _descriptionController.text.isEmpty
-              ? null
-              : _descriptionController.text,
+          description: _descriptionController.text.isEmpty ? null : _descriptionController.text,
           tags: tags,
           categories: categories,
-          sourceUrl: _sourceUrlController.text.isEmpty
-              ? null
-              : _sourceUrlController.text,
+          sourceUrl: _sourceUrlController.text.isEmpty ? null : _sourceUrlController.text,
         );
 
         if (mounted) {
