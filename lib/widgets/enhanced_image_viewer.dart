@@ -53,16 +53,16 @@ class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
     } else {
       // Currently at original size, zoom in to focal point
       if (_doubleTapDetails == null) return;
-      final localPosition = _doubleTapDetails!.localPosition;
-      
+        final localPosition = _doubleTapDetails!.localPosition;
+        
         final Matrix4 matrix = Matrix4.identity()
-          ..translate(localPosition.dx, localPosition.dy)
-          ..scale(2.0)
-          ..translate(-localPosition.dx, -localPosition.dy);
-      
-      setState(() {
-        _controller.value = matrix;
-      });
+          ..translateByDouble(localPosition.dx, localPosition.dy, 0.0, 0.0)
+          ..scaleByDouble(2.0, 2.0, 1.0, 1.0)
+          ..translateByDouble(-localPosition.dx, -localPosition.dy, 0.0, 0.0);
+        
+        setState(() {
+          _controller.value = matrix;
+        });
     }
   }
 
@@ -160,7 +160,6 @@ class _ZoomControlBar extends StatelessWidget {
   final VoidCallback onReset;
 
   const _ZoomControlBar({
-    super.key,
     required this.isZoomActive,
     required this.onReset,
   });
@@ -192,7 +191,6 @@ class _ZoomIndicator extends StatelessWidget {
   final double scale;
 
   const _ZoomIndicator({
-    super.key,
     required this.scale,
   });
 
@@ -207,13 +205,13 @@ class _ZoomIndicator extends StatelessWidget {
         color: CupertinoColors.black.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10,
-          color: CupertinoColors.white,
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 10,
+            color: CupertinoColors.white,
+          ),
         ),
-      ),
     );
   }
 }

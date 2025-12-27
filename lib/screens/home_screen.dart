@@ -4,7 +4,6 @@ import 'package:macos_ui/macos_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
 import '../providers/screenshot_provider.dart';
-import '../providers/settings_provider.dart';
 import '../services/mcp_server_service.dart';
 import 'screenshot_detail_screen.dart';
 import 'settings_screen.dart';
