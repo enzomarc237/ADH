@@ -27,13 +27,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final screenshotProvider = context.watch<ScreenshotProvider>();
-    final settingsProvider = context.watch<SettingsProvider>();
-    final mcpServer = context.read<McpServerService>();
+    @override
+    Widget build(BuildContext context) {
+      final screenshotProvider = context.watch<ScreenshotProvider>();
+      final mcpServer = context.read<McpServerService>();
 
-    return MacosWindow(
+      return MacosWindow(
       sidebar: Sidebar(
         minWidth: 200,
         builder: (context, scrollController) {

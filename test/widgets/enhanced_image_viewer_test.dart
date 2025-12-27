@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ai_design_inspiration_hub/widgets/enhanced_image_viewer.dart';
 
 void main() {
-  testWidgets('EnhancedImageViewer displays image and responds to gestures', (testWidgetRoot) {
+  testWidgets('EnhancedImageViewer displays image and responds to gestures', (tester) async {
     // Build a simple view with EnhancedImageViewer
-    testWidgetRoot.pumpWidget(
-      MaterialApp(
+    await tester.pumpWidget(
+      const MaterialApp(
         home: Scaffold(
           body: EnhancedImageViewer(
             imagePath: 'test/assets/sample.png',

@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../theme/app_theme.dart';
 
@@ -56,10 +55,10 @@ class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
       if (_doubleTapDetails == null) return;
       final localPosition = _doubleTapDetails!.localPosition;
       
-      final Matrix4 matrix = Matrix4.identity()
-        ..translateByDouble(localPosition.dx, localPosition.dy)
-        ..scaleByDouble(2.0)
-        ..translateByDouble(-localPosition.dx, -localPosition.dy);
+        final Matrix4 matrix = Matrix4.identity()
+          ..translate(localPosition.dx, localPosition.dy)
+          ..scale(2.0)
+          ..translate(-localPosition.dx, -localPosition.dy);
       
       setState(() {
         _controller.value = matrix;
