@@ -1,0 +1,8 @@
+{
+  "projectId": "e4e888dc-4476-495d-a920-71dd6a013e4c",
+  "createdAt": 1766857101913,
+  "startupCommands": [
+    "flutter pub get && flutter run -d web-server --web-port 8080 --web-hostname 0.0.0.0",
+    "cd nconvo && bun install && bun run dev"
+  ]
+}
