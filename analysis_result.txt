@@ -1,0 +1,107 @@
+Resolving dependencies...
+Downloading packages...
+  characters 1.4.0 (1.4.1 available)
+  dart_openai 5.1.0 (6.1.1 available)
+  file_picker 6.2.1 (10.3.8 available)
+  flutter_launcher_icons 0.13.1 (0.14.4 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  flutter_riverpod 2.6.1 (3.1.0 available)
+  image 4.5.4 (4.7.2 available)
+  lints 3.0.0 (6.0.0 available)
+  matcher 0.12.17 (0.12.18 available)
+  material_color_utilities 0.11.1 (0.13.0 available)
+  objective_c 9.1.0 (9.2.2 available)
+  path_provider_foundation 2.5.0 (retracted, 2.5.1 available)
+  riverpod 2.6.1 (3.1.0 available)
+  screen_retriever 0.1.9 (0.2.0 available)
+  shared_preferences 2.5.3 (2.5.4 available)
+  shared_preferences_android 2.4.17 (2.4.18 available)
+  sqflite_common_ffi 2.4.0 (2.4.0+1 available)
+  sqlite3 3.1.0 (3.1.1 available)
+  test_api 0.7.7 (0.7.8 available)
+  tray_manager 0.2.4 (0.5.2 available)
+  watcher 1.1.4 (1.2.0 available)
+  window_manager 0.3.9 (0.5.1 available)
+Got dependencies!
+22 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Package file_picker:linux references file_picker:linux as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: linux: default_package: file_picker` or add an inline implementation to file_picker via `platforms: linux:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:macos references file_picker:macos as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: macos: default_package: file_picker` or add an inline implementation to file_picker via `platforms: macos:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:windows references file_picker:windows as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: windows: default_package: file_picker` or add an inline implementation to file_picker via `platforms: windows:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:linux references file_picker:linux as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: linux: default_package: file_picker` or add an inline implementation to file_picker via `platforms: linux:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:macos references file_picker:macos as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: macos: default_package: file_picker` or add an inline implementation to file_picker via `platforms: macos:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:windows references file_picker:windows as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: windows: default_package: file_picker` or add an inline implementation to file_picker via `platforms: windows:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:linux references file_picker:linux as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: linux: default_package: file_picker` or add an inline implementation to file_picker via `platforms: linux:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:macos references file_picker:macos as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: macos: default_package: file_picker` or add an inline implementation to file_picker via `platforms: macos:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:windows references file_picker:windows as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: windows: default_package: file_picker` or add an inline implementation to file_picker via `platforms: windows:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:linux references file_picker:linux as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: linux: default_package: file_picker` or add an inline implementation to file_picker via `platforms: linux:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:macos references file_picker:macos as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: macos: default_package: file_picker` or add an inline implementation to file_picker via `platforms: macos:` `pluginClass` or `dartPluginClass`.
+
+Package file_picker:windows references file_picker:windows as the default plugin, but it does not provide an inline implementation.
+Ask the maintainers of file_picker to either avoid referencing a default implementation via `platforms: windows: default_package: file_picker` or add an inline implementation to file_picker via `platforms: windows:` `pluginClass` or `dartPluginClass`.
+
+Analyzing ADH...                                                
+
+   info • Use 'const' with the constructor to improve performance • lib/default_stac_options.dart:22:39 • prefer_const_constructors
+   info • The private field _pageSize could be 'final' • lib/providers/screenshot_provider.dart:29:7 • prefer_final_fields
+   info • The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/providers/settings_provider.dart:2:8 • unnecessary_import
+warning • The value of the local variable 'settingsProvider' isn't used • lib/screens/home_screen.dart:33:11 • unused_local_variable
+   info • Don't use 'BuildContext's across async gaps • lib/screens/home_screen.dart:362:26 • use_build_context_synchronously
+warning • Unused import: 'dart:async' • lib/widgets/enhanced_image_viewer.dart:2:8 • unused_import
+   info • The import of 'package:flutter/material.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/widgets/enhanced_image_viewer.dart:4:8 • unnecessary_import
+   info • 'translate' is deprecated and shouldn't be used. Use translateByVector3, translateByVector4, or translateByDouble instead • lib/widgets/enhanced_image_viewer.dart:61:11 • deprecated_member_use
+   info • 'scale' is deprecated and shouldn't be used. Use scaleByVector3, scaleByVector4, or scaleByDouble instead • lib/widgets/enhanced_image_viewer.dart:62:11 • deprecated_member_use
+   info • 'translate' is deprecated and shouldn't be used. Use translateByVector3, translateByVector4, or translateByDouble instead • lib/widgets/enhanced_image_viewer.dart:63:11 • deprecated_member_use
+warning • A value for optional parameter 'key' isn't ever given • lib/widgets/enhanced_image_viewer.dart:165:11 • unused_element_parameter
+warning • A value for optional parameter 'key' isn't ever given • lib/widgets/enhanced_image_viewer.dart:197:11 • unused_element_parameter
+   info • Use 'const' with the constructor to improve performance • lib/widgets/enhanced_image_viewer.dart:214:16 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/grid_empty_state.dart:21:12 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/grid_empty_state.dart:39:12 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/screenshots_view.dart:314:11 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/screenshots_view.dart:319:11 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/screenshots_view.dart:324:11 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/selection_toolbar.dart:56:11 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/selection_toolbar.dart:63:11 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/selection_toolbar.dart:124:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/user_profile_widget.dart:60:28 • prefer_const_constructors
+   info • Unnecessary use of double quotes • stac/hello_world.dart:3:25 • prefer_single_quotes
+   info • Can't use a relative path to import a library in 'lib' • test/fixtures/test_data.dart:1:8 • avoid_relative_lib_imports
+   info • Can't use a relative path to import a library in 'lib' • test/fixtures/test_data.dart:2:8 • avoid_relative_lib_imports
+warning • Unused import: '../../lib/models/design_specification.dart' • test/fixtures/test_data.dart:2:8 • unused_import
+   info • Can't use a relative path to import a library in 'lib' • test/mocks/mock_services.dart:2:8 • avoid_relative_lib_imports
+   info • Can't use a relative path to import a library in 'lib' • test/mocks/mock_services.dart:3:8 • avoid_relative_lib_imports
+   info • Can't use a relative path to import a library in 'lib' • test/mocks/mock_services.dart:4:8 • avoid_relative_lib_imports
+   info • Can't use a relative path to import a library in 'lib' • test/models/screenshot_test.dart:2:8 • avoid_relative_lib_imports
+   info • Can't use a relative path to import a library in 'lib' • test/providers/batch_operations_test.dart:2:8 • avoid_relative_lib_imports
+   info • Can't use a relative path to import a library in 'lib' • test/providers/screenshot_filtering_test.dart:2:8 • avoid_relative_lib_imports
+warning • Dead code • test/providers/screenshot_filtering_test.dart:113:32 • dead_code
+   info • Use 'const' with the constructor to improve performance • test/providers/screenshot_filtering_test.dart:172:68 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • test/providers/screenshot_filtering_test.dart:174:68 • prefer_const_constructors
+  error • The getter 'widget' isn't defined for the type 'Finder' • test/test_utils.dart:11:23 • undefined_getter
+  error • The body might complete normally, causing 'null' to be returned, but the return type, 'Future<void>', is a potentially non-nullable type • test/widgets/enhanced_image_viewer_test.dart:6:95 • body_might_complete_normally
+   info • Use 'const' with the constructor to improve performance • test/widgets/enhanced_image_viewer_test.dart:9:7 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • test/widgets/enhanced_image_viewer_test.dart:10:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • test/widgets/enhanced_image_viewer_test.dart:11:17 • prefer_const_constructors
+
+40 issues found. (ran in 9.2s)

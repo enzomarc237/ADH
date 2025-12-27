@@ -1,11 +1,8 @@
 import 'dart:io';
-import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../theme/app_theme.dart';
-import 'package:vector_math/vector_math_64.dart' as vector_math;
 
 /// Enhanced image viewer with full gesture support:
 /// - Pinch-to-zoom
@@ -34,49 +31,40 @@ class EnhancedImageViewer extends StatefulWidget {
 
 class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
   late final TransformationController _controller;
-  bool _isDoubleTapping = false;
-  late Timer _doubleTapTimer;
+  TapDownDetails? _doubleTapDetails;
 
   @override
   void initState() {
     super.initState();
     _controller = TransformationController();
-    _doubleTapTimer = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) setState(() => _isDoubleTapping = false);
-    });
   }
 
   @override
   void dispose() {
     _controller.dispose();
-    _doubleTapTimer.cancel();
     super.dispose();
   }
 
   /// Handle double-tap to toggle between zoom levels
-  void _handleDoubleTap(TapUpDetails details) {
+  void _handleDoubleTap() {
     final currentScale = _controller.value.getMaxScaleOnAxis();
     if (currentScale > 1.0) {
       // Currently zoomed in, reset to original size and position
       _resetZoom();
     } else {
       // Currently at original size, zoom in to focal point
-      final localPosition = details.localPosition;
+      if (_doubleTapDetails == null) return;
+      final localPosition = _doubleTapDetails!.localPosition;
+      
       final Matrix4 matrix = Matrix4.identity()
-        ..translate(-localPosition.dx, -localPosition.dy)
-        ..scale(2.0)
-        ..translate(localPosition.dx, localPosition.dy);
+        ..translateByDouble(localPosition.dx, localPosition.dy)
+        ..scaleByDouble(2.0)
+        ..translateByDouble(-localPosition.dx, -localPosition.dy);
       
       setState(() {
         _controller.value = matrix;
       });
     }
-    
-    setState(() => _isDoubleTapping = true);
-    _doubleTapTimer.cancel();
-    _doubleTapTimer = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) setState(() => _isDoubleTapping = false);
-    });
   }
 
   /// Reset zoom and position to original state
@@ -95,8 +83,8 @@ class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
       children: [
         // Main interactive viewer
         GestureDetector(
-          onDoubleTapDown: (details) {}, // Required for TapUpDetails to have localPosition
-          onDoubleTapUp: (details) => _handleDoubleTap(details),
+          onDoubleTapDown: (details) => _doubleTapDetails = details,
+          onDoubleTap: _handleDoubleTap,
           child: InteractiveViewer(
             transformationController: _controller,
             minScale: 0.5,

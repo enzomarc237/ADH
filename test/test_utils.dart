@@ -8,7 +8,7 @@ import 'package:mocktail/mocktail.dart';
 Widget findWidgetByType<T>(WidgetTester tester) {
   final Finder finder = find.byType(T);
   expect(finder, findsWidgets);
-  return finder.first.widget;
+  return tester.widget<Widget>(finder.first);
 }
 
 /// Waits for a Future to complete and pumps the widget

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ai_design_inspiration_hub/lib/widgets/enhanced_image_viewer.dart';
+import 'package:ai_design_inspiration_hub/widgets/enhanced_image_viewer.dart';
 
 void main() {
   testWidgets('EnhancedImageViewer displays image and responds to gestures', (testWidgetRoot) {
