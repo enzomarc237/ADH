@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../theme/app_theme.dart';
 import 'package:vector_math/vector_math_64.dart' as vector_math;
@@ -33,8 +34,6 @@ class EnhancedImageViewer extends StatefulWidget {
 
 class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
   late final TransformationController _controller;
-  double _initialScale = 1.0;
-  Offset _initialPosition = Offset.zero;
   bool _isDoubleTapping = false;
   late Timer _doubleTapTimer;
 
@@ -42,10 +41,8 @@ class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
   void initState() {
     super.initState();
     _controller = TransformationController();
-    _initialScale = 1.0;
-    _initialPosition = Offset.zero;
     _doubleTapTimer = Timer(const Duration(milliseconds: 300), () {
-      setState(() => _isDoubleTapping = false);
+      if (mounted) setState(() => _isDoubleTapping = false);
     });
   }
 
@@ -56,67 +53,37 @@ class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
     super.dispose();
   }
 
-  /// Handle scale updates (pinch zoom)
-  void _handleScaleUpdate(ScaleUpdateDetails details) {
-    setState(() {
-      // Combine scale with current scale, clamped between 0.5 and 5.0
-      _initialScale = (_initialScale * details.scale).clamp(0.5, 5.0);
-    });
-    // Apply the new scale to the controller
-    _controller.value = Matrix4.diagonal3Values(_initialScale, _initialScale, 1.0);
-  }
-
-  /// Handle pan updates (drag to move)
-  void _handlePanUpdate(DragUpdateDetails details) {
-    setState(() {
-      // Update position based on drag delta
-      _initialPosition += details.delta;
-    });
-    // Apply translation to the controller
-    _controller.value = Matrix4.diagonal3Values(_initialScale, _initialScale, 1.0)
-      ..translate(_initialPosition.dx, _initialPosition.dy);
-  }
-
   /// Handle double-tap to toggle between zoom levels
   void _handleDoubleTap(TapUpDetails details) {
     final currentScale = _controller.value.getMaxScaleOnAxis();
     if (currentScale > 1.0) {
       // Currently zoomed in, reset to original size and position
-      _initialScale = 1.0;
-      _initialPosition = Offset.zero;
+      _resetZoom();
     } else {
       // Currently at original size, zoom in to focal point
-      _initialScale = 2.0;
-      // Keep the tapped position centered by translating appropriately
       final localPosition = details.localPosition;
-      final renderBox = context.findRenderObject() as RenderBox?;
-      if (renderBox != null) {
-        final globalPosition = renderBox.localToGlobal(localPosition);
-        final width = MediaQuery.of(context).size.width;
-        final height = MediaQuery.of(context).size.height;
-        final centerX = globalPosition.dx - width / 2;
-        final centerY = globalPosition.dy - height / 2;
-        _initialPosition = Offset(centerX, centerY);
-      }
+      final Matrix4 matrix = Matrix4.identity()
+        ..translate(-localPosition.dx, -localPosition.dy)
+        ..scale(2.0)
+        ..translate(localPosition.dx, localPosition.dy);
+      
+      setState(() {
+        _controller.value = matrix;
+      });
     }
-    setState(() {
-      _controller.value = Matrix4.diagonal3Values(_initialScale, _initialScale, 1.0)
-        ..translate(_initialPosition.dx, _initialPosition.dy);
-    });
-    _isDoubleTapping = true;
+    
+    setState(() => _isDoubleTapping = true);
     _doubleTapTimer.cancel();
     _doubleTapTimer = Timer(const Duration(milliseconds: 300), () {
-      setState(() => _isDoubleTapping = false);
+      if (mounted) setState(() => _isDoubleTapping = false);
     });
   }
 
   /// Reset zoom and position to original state
   void _resetZoom() {
     setState(() {
-      _initialScale = 1.0;
-      _initialPosition = Offset.zero;
+      _controller.value = Matrix4.identity();
     });
-    _controller.value = Matrix4.diagonal3Values(_initialScale, _initialScale, 1.0);
   }
 
   @override
@@ -127,31 +94,21 @@ class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
     return Stack(
       children: [
         // Main interactive viewer
-        InteractiveViewer(
-          transformationController: _controller,
-          minScale: 0.5,
-          maxScale: 5.0,
-          panEnabled: true,
-          scaleEnabled: true,
-          onScaleUpdate: (details) => _handleScaleUpdate(details),
-          onPanUpdate: (details) => _handlePanUpdate(details),
-          onDoubleTap: (details) => _handleDoubleTap(details),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-            child: Image.file(
-              File(widget.imagePath),
-              fit: widget.fit,
-              width: widget.width,
-              height: widget.height,
-              errorBuilder: (context, error, stackTrace) {
-                return const Center(
-                  child: Icon(
-                    CupertinoIcons.photo,
-                    size: 48,
-                    color: CupertinoColors.systemGrey,
-                  ),
-                );
-              },
+        GestureDetector(
+          onDoubleTapDown: (details) {}, // Required for TapUpDetails to have localPosition
+          onDoubleTapUp: (details) => _handleDoubleTap(details),
+          child: InteractiveViewer(
+            transformationController: _controller,
+            minScale: 0.5,
+            maxScale: 5.0,
+            panEnabled: true,
+            scaleEnabled: true,
+            onInteractionUpdate: (details) {
+              setState(() {}); // Rebuild to update zoom indicator
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+              child: _buildImage(),
             ),
           ),
         ),
@@ -177,6 +134,36 @@ class _EnhancedImageViewerState extends State<EnhancedImageViewer> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildImage() {
+    if (kIsWeb || widget.imagePath.startsWith('http')) {
+      return Image.network(
+        widget.imagePath,
+        fit: widget.fit,
+        width: widget.width,
+        height: widget.height,
+        errorBuilder: (context, error, stackTrace) => _buildErrorWidget(),
+      );
+    } else {
+      return Image.file(
+        File(widget.imagePath),
+        fit: widget.fit,
+        width: widget.width,
+        height: widget.height,
+        errorBuilder: (context, error, stackTrace) => _buildErrorWidget(),
+      );
+    }
+  }
+
+  Widget _buildErrorWidget() {
+    return const Center(
+      child: Icon(
+        CupertinoIcons.photo,
+        size: 48,
+        color: CupertinoColors.systemGrey,
+      ),
     );
   }
 }
