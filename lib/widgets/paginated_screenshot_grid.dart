@@ -1,9 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:provider/provider.dart';
 import '../models/screenshot.dart';
-import '../providers/screenshot_provider.dart';
+import '../providers/screenshot_providers.dart';
 import 'screenshot_grid_item.dart';
 
 class PaginatedScreenshotGrid extends ConsumerStatefulWidget {
@@ -52,6 +51,8 @@ class _PaginatedScreenshotGridState
   }
 
   void _onScroll() {
+    // TODO: Implement Riverpod-based pagination logic here
+    /*
     final maxScroll = _scrollController.position.maxScrollExtent;
     final currentScroll = _scrollController.offset;
 
@@ -60,6 +61,7 @@ class _PaginatedScreenshotGridState
         !widget.isLoading) {
       context.read<ScreenshotProvider>().loadMoreScreenshots();
     }
+    */
   }
 
   @override
@@ -68,12 +70,7 @@ class _PaginatedScreenshotGridState
       return const SizedBox.shrink();
     }
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    if (screenWidth <= 0) {
-      return const SizedBox.shrink();
-    }
-
-    final columns = _calculateColumns(screenWidth);
+    final columns = ref.watch(gridColumnsProvider);
     if (columns <= 0) {
       return const SizedBox.shrink();
     }
@@ -159,19 +156,5 @@ class _PaginatedScreenshotGridState
             }
           : null,
     );
-  }
-
-  /// Calculate responsive column count based on viewport width
-  /// <600px: 2 columns
-  /// <900px: 3 columns
-  /// ≥900px: 4 columns
-  int _calculateColumns(double width) {
-    if (width < 600) {
-      return 2;
-    } else if (width < 900) {
-      return 3;
-    } else {
-      return 4;
-    }
   }
 }

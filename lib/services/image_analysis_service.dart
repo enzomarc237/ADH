@@ -4,17 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:uuid/uuid.dart';
 import '../models/design_specification.dart';
-import '../providers/settings_provider.dart';
+import '../providers/settings_notifier_provider.dart';
 import 'llm_service.dart';
 
 class ImageAnalysisService {
   static const String engineVersion = '0.2.0'; // Updated for LLM integration
   final _uuid = const Uuid();
-  late final LlmService _llmService;
+  final LlmService _llmService;
 
-  void initialize(SettingsProvider settingsProvider) {
-    _llmService = LlmService(settingsProvider);
-  }
+  ImageAnalysisService(this._llmService);
 
   Future<DesignSpecification> analyzeImage(
       String imagePath, String screenshotId) async {

@@ -2,21 +2,22 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:macos_ui/macos_ui.dart';
-import 'package:provider/provider.dart';
-import '../providers/settings_provider.dart';
-import '../services/mcp_server_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/settings_notifier_provider.dart';
+import '../providers/mcp_server_notifier.dart';
+import '../providers/screenshot_providers.dart';
 import '../services/database_service.dart';
 import '../services/file_storage_service.dart';
 import '../theme/app_theme.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _portController = TextEditingController();
   final _openaiApiKeyController = TextEditingController();
   final _geminiApiKeyController = TextEditingController();
@@ -24,10 +25,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    final settings = context.read<SettingsProvider>();
-    _portController.text = settings.mcpPort.toString();
-    _openaiApiKeyController.text = settings.openaiApiKey;
-    _geminiApiKeyController.text = settings.geminiApiKey;
+    // Use Future.microtask to read settings after the first frame
+    Future.microtask(() {
+      final settings = ref.read(settingsNotifierProvider.notifier);
+      _portController.text = settings.mcpPort.toString();
+      _openaiApiKeyController.text = settings.openaiApiKey;
+      _geminiApiKeyController.text = settings.geminiApiKey;
+    });
   }
 
   @override
@@ -40,8 +44,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = context.watch<SettingsProvider>();
-    final mcpServer = context.read<McpServerService>();
+    final settings = ref.watch(settingsNotifierProvider.notifier);
+    // Watch for changes in settings
+    ref.watch(settingsNotifierProvider);
+
+    final mcpServerStatus = ref.watch(mcpServerNotifierProvider);
 
     return MacosScaffold(
       backgroundColor: AppTheme.of(context).backgroundLight,
@@ -116,10 +123,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Text('Theme:'),
                       ),
                       MacosPopupButton<ThemeMode>(
-                        value: settingsProvider.themeMode,
+                        value: settings.themeMode,
                         onChanged: (ThemeMode? newMode) {
                           if (newMode != null) {
-                            settingsProvider.setThemeMode(newMode);
+                            settings.setThemeMode(newMode);
                           }
                         },
                         items: const [
@@ -155,28 +162,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         width: 12,
                         height: 12,
                         decoration: BoxDecoration(
-                          color: mcpServer.isRunning
+                          color: mcpServerStatus.value == true
                               ? AppTheme.of(context).success
                               : AppTheme.of(context).textMuted,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(mcpServer.isRunning ? 'Running' : 'Stopped'),
+                      Text(mcpServerStatus.value == true
+                          ? 'Running'
+                          : 'Stopped'),
                       const SizedBox(width: 16),
                       PushButton(
                         controlSize: ControlSize.regular,
                         onPressed: () async {
-                          if (mcpServer.isRunning) {
-                            await mcpServer.stop();
-                            await settingsProvider.setMcpEnabled(false);
+                          if (mcpServerStatus.value == true) {
+                            await ref
+                                .read(mcpServerNotifierProvider.notifier)
+                                .stopServer();
+                            await settings.setMcpEnabled(false);
                           } else {
-                            await mcpServer.start();
-                            await settingsProvider.setMcpEnabled(true);
+                            await ref
+                                .read(mcpServerNotifierProvider.notifier)
+                                .startServer();
+                            await settings.setMcpEnabled(true);
                           }
-                          setState(() {});
                         },
-                        child: Text(mcpServer.isRunning
+                        child: Text(mcpServerStatus.value == true
                             ? 'Stop Server'
                             : 'Start Server'),
                       ),
@@ -205,10 +217,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onPressed: () async {
                           final port = int.tryParse(_portController.text);
                           if (port != null && port > 0 && port < 65536) {
-                            await settingsProvider.setMcpPort(port);
-                            if (mcpServer.isRunning) {
-                              await mcpServer.stop();
-                              await mcpServer.start();
+                            await settings.setMcpPort(port);
+                            if (mcpServerStatus.value == true) {
+                              await ref
+                                  .read(mcpServerNotifierProvider.notifier)
+                                  .stopServer();
+                              await ref
+                                  .read(mcpServerNotifierProvider.notifier)
+                                  .startServer();
                             }
                           }
                         },
@@ -230,7 +246,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   PushButton(
                     controlSize: ControlSize.regular,
                     onPressed: () async {
-                      final apiKey = await settingsProvider.generateApiKey();
+                      final apiKey = await settings.generateApiKey();
                       if (!context.mounted) return;
                       showMacosAlertDialog(
                         context: context,
@@ -256,13 +272,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: const Text('Generate New API Key'),
                   ),
                   const SizedBox(height: 16),
-                  if (settingsProvider.apiKeys.isNotEmpty) ...[
+                  if (settings.apiKeys.isNotEmpty) ...[
                     const Text(
                       'Active API Keys:',
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
-                    ...settingsProvider.apiKeys.map((key) {
+                    ...settings.apiKeys.map((key) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Row(
@@ -319,7 +335,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                 );
                                 if (confirmed == true) {
-                                  await settingsProvider.removeApiKey(key);
+                                  await settings.removeApiKey(key);
                                 }
                               },
                             ),
@@ -346,10 +362,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Text('AI Provider:'),
                       ),
                       MacosPopupButton<LlmProvider>(
-                        value: settingsProvider.llmProvider,
+                        value: settings.llmProvider,
                         onChanged: (LlmProvider? newProvider) {
                           if (newProvider != null) {
-                            settingsProvider.setLlmProvider(newProvider);
+                            settings.setLlmProvider(newProvider);
                           }
                         },
                         items: LlmProvider.values.map((LlmProvider provider) {
@@ -376,7 +392,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           placeholder: 'sk-...',
                           obscureText: true,
                           onChanged: (value) {
-                            settingsProvider.setOpenaiApiKey(value);
+                            settings.setOpenaiApiKey(value);
                           },
                         ),
                       ),
@@ -392,10 +408,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SizedBox(
                         width: 200,
                         child: MacosPopupButton<String>(
-                          value: settingsProvider.openaiModel,
+                          value: settings.openaiModel,
                           onChanged: (String? newModel) {
                             if (newModel != null) {
-                              settingsProvider.setOpenaiModel(newModel);
+                              settings.setOpenaiModel(newModel);
                             }
                           },
                           items: const [
@@ -433,7 +449,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           placeholder: 'AIza...',
                           obscureText: true,
                           onChanged: (value) {
-                            settingsProvider.setGeminiApiKey(value);
+                            settings.setGeminiApiKey(value);
                           },
                         ),
                       ),
@@ -449,10 +465,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SizedBox(
                         width: 200,
                         child: MacosPopupButton<String>(
-                          value: settingsProvider.geminiModel,
+                          value: settings.geminiModel,
                           onChanged: (String? newModel) {
                             if (newModel != null) {
-                              settingsProvider.setGeminiModel(newModel);
+                              settings.setGeminiModel(newModel);
                             }
                           },
                           items: const [
@@ -516,8 +532,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                       if (confirmed == true && context.mounted) {
                         try {
-                          final dbService = DatabaseService();
-                          final fileService = FileStorageService();
+                          final dbService = ref.read(databaseServiceProvider);
+                          final fileService =
+                              ref.read(fileStorageServiceProvider);
 
                           await dbService.clearAllData();
                           await fileService.clearAllFiles();

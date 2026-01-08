@@ -3,13 +3,13 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_gemini/flutter_gemini.dart';
-import '../providers/settings_provider.dart';
+import '../providers/settings_notifier_provider.dart';
 
 class LlmService {
-  final SettingsProvider _settingsProvider;
+  final SettingsNotifier _settingsNotifier;
   final String _openaiBaseUrl = 'https://api.openai.com/v1';
 
-  LlmService(this._settingsProvider);
+  LlmService(this._settingsNotifier);
 
   String _extractJsonFromMarkdown(String response) {
     // Check if response contains markdown code blocks
@@ -191,9 +191,9 @@ Example: {"tags": ["Dashboard", "Dark Mode", "Finance", "Charts"]}
       throw Exception('Image file does not exist: $imagePath');
     }
 
-    final provider = _settingsProvider.llmProvider;
-    final apiKey = _settingsProvider.currentApiKey;
-    final model = _settingsProvider.currentModel;
+    final provider = _settingsNotifier.llmProvider;
+    final apiKey = _settingsNotifier.currentApiKey;
+    final model = _settingsNotifier.currentModel;
 
     if (apiKey.isEmpty) {
       throw Exception('API key not configured for ${provider.name}');
@@ -293,14 +293,14 @@ Example: {"tags": ["Dashboard", "Dark Mode", "Finance", "Charts"]}
 
   Future<bool> testConnection() async {
     try {
-      final apiKey = _settingsProvider.currentApiKey;
+      final apiKey = _settingsNotifier.currentApiKey;
 
       if (apiKey.isEmpty) {
         return false;
       }
 
       // Basic API key format validation
-      switch (_settingsProvider.llmProvider) {
+      switch (_settingsNotifier.llmProvider) {
         case LlmProvider.openai:
           return apiKey.startsWith('sk-');
         case LlmProvider.gemini:

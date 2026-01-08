@@ -1,6 +1,46 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/screenshot.dart';
-import '../providers/screenshot_provider.dart';
+import '../repositories/screenshot_repository.dart';
+import '../services/database_service.dart';
+import '../services/file_storage_service.dart';
+import '../services/image_analysis_service.dart';
+import '../services/llm_service.dart';
+import 'settings_notifier_provider.dart'; // Import for SettingsNotifier
+
+// ============================================================================
+// CORE INFRASTRUCTURE PROVIDERS
+// ============================================================================
+
+/// Database service provider
+final databaseServiceProvider = Provider<DatabaseService>((ref) {
+  return DatabaseService();
+});
+
+/// Screenshot repository provider
+final screenshotRepositoryProvider = Provider<ScreenshotRepository>((ref) {
+  final dbService = ref.watch(databaseServiceProvider);
+  return ScreenshotRepository(dbService);
+});
+
+/// File storage service provider
+final fileStorageServiceProvider = Provider<FileStorageService>((ref) {
+  return FileStorageService();
+});
+
+/// LLM Service provider
+final llmServiceProvider = Provider<LlmService>((ref) {
+  final settingsNotifier = ref.watch(settingsNotifierProvider.notifier);
+  return LlmService(settingsNotifier);
+});
+
+/// Image Analysis Service provider
+final imageAnalysisServiceProvider = Provider<ImageAnalysisService>((ref) {
+  final llmService = ref.watch(llmServiceProvider);
+  return ImageAnalysisService(llmService);
+});
 
 // ============================================================================
 // FILTER STATE PROVIDERS
@@ -19,22 +59,29 @@ final selectedCategoryIdProvider = StateProvider<String?>((ref) => null);
 final showFavoritesOnlyProvider = StateProvider<bool>((ref) => false);
 
 // ============================================================================
-// CORE DATA PROVIDERS - Wire to existing ScreenshotProvider
+// CORE DATA PROVIDERS
 // ============================================================================
-
-/// Access the old ScreenshotProvider (from Provider package) via context
-/// This provider should be populated from the existing ChangeNotifier
-final screenshotProviderRefProvider = Provider<ScreenshotProvider?>((ref) {
-  // This will be set by calling code - returning null as placeholder
-  // In a real migration, you'd access this via context.watch<ScreenshotProvider>()
-  return null;
-});
 
 /// Fetch all screenshots from the database
 final screenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
-  // For now, return empty list as placeholder
-  // Will be replaced by actual repository call via context binding
-  return [];
+  final repository = ref.watch(screenshotRepositoryProvider);
+  return await repository.getAllScreenshots();
+});
+
+/// Fetch all unique tags from the database
+final allTagsProvider = FutureProvider<List<String>>((ref) async {
+  final repository = ref.watch(screenshotRepositoryProvider);
+  final tags = await repository.getAllTags();
+  debugPrint('allTagsProvider fetched ${tags.length} tags');
+  return tags;
+});
+
+/// Fetch all unique categories from the database
+final allCategoriesProvider = FutureProvider<List<String>>((ref) async {
+  final repository = ref.watch(screenshotRepositoryProvider);
+  final categories = await repository.getAllCategories();
+  debugPrint('allCategoriesProvider fetched ${categories.length} categories');
+  return categories;
 });
 
 // ============================================================================
@@ -43,17 +90,21 @@ final screenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
 
 /// Main filtered screenshots provider that composes all filters
 /// Watches all filter state and returns filtered results
-final filteredScreenshotsProvider = FutureProvider<List<Screenshot>>((ref) async {
-  // Watch all filter state to trigger updates
-  ref.watch(searchQueryProvider);
-  ref.watch(selectedTagsProvider);
-  ref.watch(selectedCategoryIdProvider);
-  ref.watch(showFavoritesOnlyProvider);
+final filteredScreenshotsProvider =
+    FutureProvider<List<Screenshot>>((ref) async {
+  final repository = ref.watch(screenshotRepositoryProvider);
 
-  // Get the provider instance (will be passed in from the widget layer)
-  // For now, return a filtered version based on state
-  // This is a placeholder until the old ScreenshotProvider is properly integrated
-  return [];
+  final query = ref.watch(searchQueryProvider);
+  final tags = ref.watch(selectedTagsProvider);
+  final categoryId = ref.watch(selectedCategoryIdProvider);
+  final showFavoritesOnly = ref.watch(showFavoritesOnlyProvider);
+
+  return await repository.getAllScreenshots(
+    titleQuery: query.isEmpty ? null : query,
+    tags: tags.isEmpty ? null : tags,
+    categories: categoryId == null ? null : [categoryId],
+    isFavorite: showFavoritesOnly ? true : null,
+  );
 });
 
 // ============================================================================
@@ -65,3 +116,9 @@ final selectedScreenshotsProvider = StateProvider<Set<String>>((ref) => {});
 
 /// Number of grid columns (responsive)
 final gridColumnsProvider = StateProvider<int>((ref) => 3);
+
+// ============================================================================
+// SCREENSHOT ACTION NOTIFIER
+// ============================================================================
+// Note: ScreenshotActionNotifier is defined in screenshot_action_notifier.dart
+// This is imported to avoid circular dependencies

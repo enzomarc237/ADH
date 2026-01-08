@@ -2,29 +2,39 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:macos_ui/macos_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/screenshot.dart';
 import '../models/design_specification.dart';
-import '../providers/screenshot_provider.dart';
+import '../providers/screenshot_providers.dart';
+import '../providers/screenshot_action_notifier.dart';
 import '../theme/app_theme.dart';
 import '../widgets/cached_screenshot_image.dart';
 
-class ScreenshotDetailScreen extends StatefulWidget {
+class ScreenshotDetailScreen extends ConsumerStatefulWidget {
   final String screenshotId;
 
   const ScreenshotDetailScreen({super.key, required this.screenshotId});
 
   @override
-  State<ScreenshotDetailScreen> createState() => _ScreenshotDetailScreenState();
+  ConsumerState<ScreenshotDetailScreen> createState() =>
+      _ScreenshotDetailScreenState();
 }
 
-class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
+class _ScreenshotDetailScreenState
+    extends ConsumerState<ScreenshotDetailScreen> {
   Screenshot? _screenshot;
   DesignSpecification? _designSpec;
   bool _isLoading = true;
   bool _isAnalyzing = false;
-  final TransformationController _transformationController = TransformationController();
+  final TransformationController _transformationController =
+      TransformationController();
   double _currentZoom = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
 
   @override
   void dispose() {
@@ -55,7 +65,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   }
 
   void _setZoom(double scale) {
-    _transformationController.value = Matrix4.diagonal3Values(scale, scale, 1.0);
+    _transformationController.value =
+        Matrix4.diagonal3Values(scale, scale, 1.0);
 
     setState(() {
       _currentZoom = scale;
@@ -63,10 +74,10 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   }
 
   Future<void> _loadData() async {
-    final provider = context.read<ScreenshotProvider>();
-    final screenshot = await provider.getScreenshotById(widget.screenshotId);
+    final repository = ref.read(screenshotRepositoryProvider);
+    final screenshot = await repository.getScreenshotById(widget.screenshotId);
     final designSpec =
-        await provider.getDesignSpecification(widget.screenshotId);
+        await repository.getDesignSpecification(widget.screenshotId);
 
     debugPrint('Loaded screenshot: ${screenshot?.id}');
     debugPrint('Loaded design spec: ${designSpec?.id}');
@@ -78,11 +89,13 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
           'Design spec has ${designSpec.typography.length} typography items');
     }
 
-    setState(() {
-      _screenshot = screenshot;
-      _designSpec = designSpec;
-      _isLoading = false;
-    });
+    if (mounted) {
+      setState(() {
+        _screenshot = screenshot;
+        _designSpec = designSpec;
+        _isLoading = false;
+      });
+    }
   }
 
   Future<void> _runAnalysis() async {
@@ -91,11 +104,13 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     setState(() => _isAnalyzing = true);
 
     try {
-      final provider = context.read<ScreenshotProvider>();
-      await provider
-          .analyzeScreenshot(widget.screenshotId); // This triggers LLM analysis
+      final actionNotifier =
+          ref.read(screenshotActionNotifierProvider.notifier);
 
-      // Reload data to show new design specs
+      // Run analysis using the shared logic in action notifier
+      await actionNotifier.analyzeScreenshot(widget.screenshotId);
+
+      // Reload data to show new design specs and metadata
       await _loadData();
 
       if (mounted) {
@@ -550,8 +565,9 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
                       'Accessibility',
                       _designSpec!
                           .generalDesignInfo!['llm_accessibility_analysis']),
-                if (_designSpec!.generalDesignInfo!['llm_insights'] !=
-                    null) ...[
+                if (_designSpec!.generalDesignInfo!['llm_insights'] != null &&
+                    _designSpec!.generalDesignInfo!['llm_insights']
+                        is List) ...[
                   const SizedBox(height: 8),
                   Text(
                     'Key Insights:',
@@ -661,16 +677,16 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-           const MacosIcon(
-             CupertinoIcons.wand_stars,
-             size: 32,
-           ),
-           const SizedBox(height: 12),
-           const Text(
-             'No AI Analysis Yet',
-             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-           ),
-           const SizedBox(height: 8),
+          const MacosIcon(
+            CupertinoIcons.wand_stars,
+            size: 32,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'No AI Analysis Yet',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 8),
           Text(
             'Click the "Analyze" button in the toolbar to run AI-powered analysis on this screenshot.',
             textAlign: TextAlign.center,
@@ -731,7 +747,8 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
   }
 
   Color _getContrastColor(Color color) {
-    final luminance = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
-    return luminance > 0.5 ? CupertinoColors.black : CupertinoColors.white;
+    final luminance =
+        0.299 * color.red + 0.587 * color.green + 0.114 * color.blue;
+    return luminance > 128 ? CupertinoColors.black : CupertinoColors.white;
   }
 }

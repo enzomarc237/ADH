@@ -29,14 +29,20 @@ class DatabaseService {
 
     return await openDatabase(
       dbPath,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // For v1 → v2: Add missing indexes
+    if (oldVersion < 3) {
+      // Add is_favorite column to screenshots table
+      await db.execute(
+          'ALTER TABLE screenshots ADD COLUMN is_favorite INTEGER DEFAULT 0 NOT NULL');
+      await db.execute(
+          'CREATE INDEX idx_screenshot_is_favorite ON screenshots(is_favorite)');
+    }
     if (oldVersion < 2) {
       try {
         await db.execute(
@@ -65,9 +71,14 @@ class DatabaseService {
         image_path TEXT NOT NULL,
         creation_date TEXT NOT NULL,
         source_url TEXT,
-        upload_timestamp TEXT NOT NULL
+        upload_timestamp TEXT NOT NULL,
+        is_favorite INTEGER DEFAULT 0 NOT NULL
       )
     ''');
+    
+    // Add index for is_favorite
+    await db.execute(
+        'CREATE INDEX idx_screenshot_is_favorite ON screenshots(is_favorite)');
 
     // Tags table
     await db.execute('''

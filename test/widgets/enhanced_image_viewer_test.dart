@@ -18,5 +18,6 @@ void main() {
 
     // Verify that the widget builds without errors
     expect(find.byType(EnhancedImageViewer), findsOneWidget);
+    return;
   });
 }

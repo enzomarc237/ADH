@@ -133,7 +133,9 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                                 _QuickActionButton(
                                   icon: CupertinoIcons.heart,
                                   isActive: widget.screenshot.isFavorite,
-                                  onTap: widget.onFavorite!,
+                                  onTap: widget.onFavorite != null
+                                      ? widget.onFavorite!
+                                      : () {},
                                 ),
                                 const SizedBox(width: 4),
                                 // Delete button
@@ -315,7 +317,7 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
 class _QuickActionButton extends StatefulWidget {
   final IconData icon;
   final bool isActive;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _QuickActionButton({
     required this.icon,
