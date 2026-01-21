@@ -170,16 +170,19 @@ class ScreenshotsView extends ConsumerWidget {
     int successCount = 0;
     int failureCount = 0;
 
+    debugPrint('Starting upload of ${paths.length} dropped files');
     final actionNotifier = ref.read(screenshotActionNotifierProvider.notifier);
 
     for (final path in paths) {
       try {
         final file = File(path);
         if (!await file.exists()) {
+          debugPrint('File does not exist: $path');
           failureCount++;
           continue;
         }
 
+        debugPrint('Uploading file: $path');
         // Upload without metadata - user can edit after
         await actionNotifier.uploadScreenshot(file: file);
         successCount++;
@@ -189,6 +192,8 @@ class ScreenshotsView extends ConsumerWidget {
       }
     }
 
+    debugPrint(
+        'Upload complete. Success: $successCount, Failure: $failureCount');
     if (context.mounted) {
       final message = failureCount == 0
           ? 'Imported $successCount file(s)'

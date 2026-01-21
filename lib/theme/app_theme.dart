@@ -6,52 +6,62 @@ import 'package:macos_ui/macos_ui.dart';
 
 abstract class AppColors {
   // Primary brand colors
-  Color get primaryOrange;
-  Color get primaryOrangeLight;
-  Color get primaryOrangeDark;
+  Color get primaryAccent;
+  Color get secondaryAccent;
 
-  // Background colors
-  Color get backgroundLight;
-  Color get backgroundCard;
-  Color get backgroundSidebar;
+  // Background layer system (light theme)
+  Color get baseBackground;
+  Color get cardLayerOne;
+  Color get elevatedLayerTwo;
+  Color get accentedLayer;
+  Color get hoverLayer;
 
   // Text colors
   Color get textPrimary;
   Color get textSecondary;
-  Color get textMuted;
+  Color get textTertiary;
+  Color get textDisabled;
+  Color get textInverted;
 
   // Border colors
   Color get borderLight;
   Color get borderMedium;
 
-  // Status colors
+  // Status & Semantic colors
   Color get success;
   Color get warning;
   Color get error;
   Color get info;
+  Color get neutral;
 }
 
 class AppColorsLight implements AppColors {
   @override
-  Color get primaryOrange => const Color(0xFFFF6B35);
+  Color get primaryAccent => const Color(0xFFFF9500); // Warm amber
   @override
-  Color get primaryOrangeLight => const Color(0xFFFF8B5C);
-  @override
-  Color get primaryOrangeDark => const Color(0xFFE55A2B);
+  Color get secondaryAccent => const Color(0xFF5B5BFF); // Blue-purple
 
   @override
-  Color get backgroundLight => const Color(0xFFFAFAFA);
+  Color get baseBackground => const Color(0xFFFFFFFF); // Pure white
   @override
-  Color get backgroundCard => const Color(0xFFFFFFFF);
+  Color get cardLayerOne => const Color(0xFFFAFBFC); // Almost white
   @override
-  Color get backgroundSidebar => const Color(0xFFF5F5F7);
+  Color get elevatedLayerTwo => const Color(0xFFF5F5F7); // Sidebar layer
+  @override
+  Color get accentedLayer => const Color(0xFFEAEAEC); // Input fields
+  @override
+  Color get hoverLayer => const Color(0xFFE8E8EB); // Hover states
 
   @override
-  Color get textPrimary => const Color(0xFF1A1A1A);
+  Color get textPrimary => const Color(0xFF1D1D1F); // Almost black
   @override
-  Color get textSecondary => const Color(0xFF6B7280);
+  Color get textSecondary => const Color(0xFF65656B); // Medium gray
   @override
-  Color get textMuted => const Color(0xFF9CA3AF);
+  Color get textTertiary => const Color(0xFF86868B); // Lighter gray
+  @override
+  Color get textDisabled => const Color(0xFFD2D2D7); // Very light gray
+  @override
+  Color get textInverted => const Color(0xFFF5F5F7); // Off-white
 
   @override
   Color get borderLight => const Color(0xFFE5E7EB);
@@ -59,36 +69,44 @@ class AppColorsLight implements AppColors {
   Color get borderMedium => const Color(0xFFD1D5DB);
 
   @override
-  Color get success => const Color(0xFF10B981);
+  Color get success => const Color(0xFF34C759); // iOS green
   @override
-  Color get warning => const Color(0xFFF59E0B);
+  Color get warning => const Color(0xFFFF9500); // iOS orange
   @override
-  Color get error => const Color(0xFFEF4444);
+  Color get error => const Color(0xFFFF3B30); // iOS red
   @override
-  Color get info => const Color(0xFF3B82F6);
+  Color get info => const Color(0xFF00B0FF); // iOS blue
+  @override
+  Color get neutral => const Color(0xFF8E8E93); // iOS gray
 }
 
 class AppColorsDark implements AppColors {
   @override
-  Color get primaryOrange => const Color(0xFFFF6B35); // Keep brand color
+  Color get primaryAccent => const Color(0xFFFF9500); // Warm amber
   @override
-  Color get primaryOrangeLight => const Color(0xFFFF8B5C);
-  @override
-  Color get primaryOrangeDark => const Color(0xFFE55A2B);
+  Color get secondaryAccent => const Color(0xFF5B5BFF); // Blue-purple
 
   @override
-  Color get backgroundLight => const Color(0xFF1E1E1E);
+  Color get baseBackground => const Color(0xFF000000); // Pure black
   @override
-  Color get backgroundCard => const Color(0xFF2C2C2C);
+  Color get cardLayerOne => const Color(0xFF1C1C1E); // Near-black cards
   @override
-  Color get backgroundSidebar => const Color(0xFF252525);
+  Color get elevatedLayerTwo => const Color(0xFF2C2C2E); // Elevated containers
+  @override
+  Color get accentedLayer => const Color(0xFF3A3A3C); // Input fields
+  @override
+  Color get hoverLayer => const Color(0xFF424245); // Hover states
 
   @override
-  Color get textPrimary => const Color(0xFFE5E5E5);
+  Color get textPrimary => const Color(0xFFF5F5F7); // Off-white
   @override
-  Color get textSecondary => const Color(0xFFA3A3A3);
+  Color get textSecondary => const Color(0xFFA1A1A6); // Medium gray
   @override
-  Color get textMuted => const Color(0xFF737373);
+  Color get textTertiary => const Color(0xFF76767A); // Lighter gray
+  @override
+  Color get textDisabled => const Color(0xFF555559); // Disabled state
+  @override
+  Color get textInverted => const Color(0xFF1D1D1F); // Almost black
 
   @override
   Color get borderLight => const Color(0xFF404040);
@@ -96,13 +114,15 @@ class AppColorsDark implements AppColors {
   Color get borderMedium => const Color(0xFF525252);
 
   @override
-  Color get success => const Color(0xFF10B981);
+  Color get success => const Color(0xFF34C759); // iOS green
   @override
-  Color get warning => const Color(0xFFF59E0B);
+  Color get warning => const Color(0xFFFF9500); // iOS orange
   @override
-  Color get error => const Color(0xFFEF4444);
+  Color get error => const Color(0xFFFF3B30); // iOS red
   @override
-  Color get info => const Color(0xFF3B82F6);
+  Color get info => const Color(0xFF00B0FF); // iOS blue
+  @override
+  Color get neutral => const Color(0xFF8E8E93); // iOS gray
 }
 
 class AppTheme {
@@ -150,7 +170,9 @@ class AppTheme {
   // Border radius
   static const double radiusSmall = 4.0;
   static const double radiusMedium = 8.0;
-  static const double radiusLarge = 12.0;
+  static const double radiusLarge = 10.0;
+  static const double radiusXL = 16.0;
+  static const double radiusXXL = 20.0;
 
   // Spacing
   static const double spacingXs = 4.0;
@@ -159,61 +181,114 @@ class AppTheme {
   static const double spacingLg = 16.0;
   static const double spacingXl = 24.0;
   static const double spacingXxl = 32.0;
+  static const double spacingXxxl = 48.0;
 
-  // Text styles - These need to be dynamic too if they hardcoded colors
-  // But usually we just use the typography from context or apply colors on top
-  // Let's keep these as base styles but remove color if possible, or add color copier
+  // Modern typography scale with comprehensive styling
 
-  static TextStyle headingLarge(BuildContext context) => TextStyle(
-        fontSize: 28,
+  // Display/Hero - 48px, 700 weight, -0.5px letter-spacing
+  static TextStyle displayHero(BuildContext context, {Color? color}) => TextStyle(
+        fontSize: 48,
         fontWeight: FontWeight.w700,
-        color: of(context).textPrimary,
         letterSpacing: -0.5,
+        color: color ?? of(context).textPrimary,
+        height: 1.2,
       );
 
-  static TextStyle headingMedium(BuildContext context) => TextStyle(
+  // Heading 1 - 32px, 700 weight, -0.3px letter-spacing
+  static TextStyle heading1(BuildContext context, {Color? color}) => TextStyle(
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+        color: color ?? of(context).textPrimary,
+        height: 1.2,
+      );
+
+  // Heading 2 - 24px, 600 weight, -0.2px letter-spacing
+  static TextStyle heading2(BuildContext context, {Color? color}) => TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+        color: color ?? of(context).textPrimary,
+        height: 1.2,
+      );
+
+  // Heading 3 - 20px, 600 weight
+  static TextStyle heading3(BuildContext context, {Color? color}) => TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w600,
-        color: of(context).textPrimary,
+        color: color ?? of(context).textPrimary,
+        height: 1.2,
       );
 
-  static TextStyle headingSmall(BuildContext context) => TextStyle(
+  // Heading 4 - 16px, 600 weight
+  static TextStyle heading4(BuildContext context, {Color? color}) => TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        color: of(context).textPrimary,
+        color: color ?? of(context).textPrimary,
+        height: 1.2,
       );
 
-  static TextStyle bodyLarge(BuildContext context) => TextStyle(
-        fontSize: 14,
+  // Body Large - 15px, 400 weight, line-height 1.5
+  static TextStyle bodyLarge(BuildContext context, {Color? color}) => TextStyle(
+        fontSize: 15,
         fontWeight: FontWeight.w400,
-        color: of(context).textPrimary,
+        letterSpacing: 0.3,
+        color: color ?? of(context).textPrimary,
+        height: 1.5,
       );
 
-  static TextStyle bodyMedium(BuildContext context) => TextStyle(
+  // Body Regular - 13px, 400 weight, line-height 1.6
+  static TextStyle bodyRegular(BuildContext context, {Color? color}) => TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w400,
-        color: of(context).textSecondary,
+        letterSpacing: 0.3,
+        color: color ?? of(context).textSecondary,
+        height: 1.6,
       );
 
-  static TextStyle bodySmall(BuildContext context) => TextStyle(
+  // Body Small - 12px, 400 weight, line-height 1.5
+  static TextStyle bodySmall(BuildContext context, {Color? color}) => TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w400,
-        color: of(context).textMuted,
+        color: color ?? of(context).textTertiary,
+        height: 1.5,
       );
 
-  static TextStyle labelMedium(BuildContext context) => TextStyle(
-        fontSize: 12,
+  // Caption - 11px, 500 weight
+  static TextStyle caption(BuildContext context, {Color? color}) => TextStyle(
+        fontSize: 11,
         fontWeight: FontWeight.w500,
-        color: of(context).textSecondary,
+        color: color ?? of(context).textTertiary,
       );
+
+  // Code/Monospace - 13px, 400 weight, monospace
+  static TextStyle code(BuildContext context, {Color? color}) => TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        fontFamily: 'Monaco',
+        color: color ?? of(context).textSecondary,
+        height: 1.5,
+      );
+
+  // Helper method to create disabled variant
+  static TextStyle disabled(TextStyle style) => style.copyWith(
+        color: style.color?.withValues(alpha: 0.5),
+      );
+
+  // Backward compatibility aliases
+  static TextStyle headingLarge(BuildContext context) => heading2(context);
+  static TextStyle headingMedium(BuildContext context) => heading3(context);
+  static TextStyle headingSmall(BuildContext context) => heading4(context);
+  static TextStyle bodyMedium(BuildContext context) => bodyRegular(context);
+  static TextStyle labelMedium(BuildContext context) => caption(context);
 
   // MacosThemeData generator
   static MacosThemeData getMacosThemeData(Brightness brightness) {
     final colors = brightness == Brightness.dark ? _dark : _light;
     return MacosThemeData(
       brightness: brightness,
-      primaryColor: colors.primaryOrange,
-      canvasColor: colors.backgroundLight,
+      primaryColor: colors.primaryAccent,
+      canvasColor: colors.baseBackground,
       typography: MacosTypography(
         color: colors.textPrimary,
         // We can customize more here if needed

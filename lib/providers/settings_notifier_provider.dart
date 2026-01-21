@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import '../services/llm_service.dart';
 
-enum LlmProvider { openai, gemini }
+enum LlmProvider { openai, gemini, openrouter }
 
 class SettingsNotifier extends AsyncNotifier<void> {
   static const String _mcpPortKey = 'mcp_server_port';
@@ -14,8 +15,15 @@ class SettingsNotifier extends AsyncNotifier<void> {
   static const String _llmProviderKey = 'llm_provider';
   static const String _openaiApiKeyKey = 'openai_api_key';
   static const String _geminiApiKeyKey = 'gemini_api_key';
+  static const String _openrouterApiKeyKey = 'openrouter_api_key';
   static const String _openaiModelKey = 'openai_model';
   static const String _geminiModelKey = 'gemini_model';
+  static const String _openrouterModelKey = 'openrouter_model';
+
+  // Model Lists (Cached)
+  static const String _openaiModelListKey = 'openai_model_list';
+  static const String _geminiModelListKey = 'gemini_model_list';
+  static const String _openrouterModelListKey = 'openrouter_model_list';
 
   // Theme Settings
   static const String _themeModeKey = 'theme_mode';
@@ -40,8 +48,25 @@ class SettingsNotifier extends AsyncNotifier<void> {
     _llmProvider = LlmProvider.values[llmProviderIndex];
     _openaiApiKey = _prefs.getString(_openaiApiKeyKey) ?? '';
     _geminiApiKey = _prefs.getString(_geminiApiKeyKey) ?? '';
+    _openrouterApiKey = _prefs.getString(_openrouterApiKeyKey) ?? '';
+
     _openaiModel = _prefs.getString(_openaiModelKey) ?? 'gpt-4o';
     _geminiModel = _prefs.getString(_geminiModelKey) ?? 'gemini-1.5-flash';
+    _openrouterModel = _prefs.getString(_openrouterModelKey) ?? 'openai/gpt-4o';
+
+    // Load Model Lists
+    _openaiModelList = _prefs.getStringList(_openaiModelListKey) ??
+        ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4-turbo'];
+    _geminiModelList = _prefs.getStringList(_geminiModelListKey) ??
+        [
+          'gemini-1.5-flash',
+          'gemini-1.5-pro',
+          'gemini-2.0-flash',
+          'gemini-2.5-flash',
+          'gemini-2.5-pro'
+        ];
+    _openrouterModelList = _prefs.getStringList(_openrouterModelListKey) ??
+        ['openai/gpt-4o', 'anthropic/claude-3.5-sonnet'];
 
     // Load Theme settings
     final themeModeIndex = _prefs.getInt(_themeModeKey) ?? 0;
@@ -59,8 +84,15 @@ class SettingsNotifier extends AsyncNotifier<void> {
   LlmProvider _llmProvider = LlmProvider.openai;
   String _openaiApiKey = '';
   String _geminiApiKey = '';
+  String _openrouterApiKey = '';
   String _openaiModel = 'gpt-4o';
   String _geminiModel = 'gemini-1.5-flash';
+  String _openrouterModel = 'openai/gpt-4o';
+
+  List<String> _openaiModelList = [];
+  List<String> _geminiModelList = [];
+  List<String> _openrouterModelList = [];
+
   ThemeMode _themeMode = ThemeMode.system;
 
   // Getters
@@ -70,14 +102,49 @@ class SettingsNotifier extends AsyncNotifier<void> {
   LlmProvider get llmProvider => _llmProvider;
   String get openaiApiKey => _openaiApiKey;
   String get geminiApiKey => _geminiApiKey;
+  String get openrouterApiKey => _openrouterApiKey;
   String get openaiModel => _openaiModel;
   String get geminiModel => _geminiModel;
+  String get openrouterModel => _openrouterModel;
+
+  List<String> get openaiModelList => _openaiModelList;
+  List<String> get geminiModelList => _geminiModelList;
+  List<String> get openrouterModelList => _openrouterModelList;
+
   ThemeMode get themeMode => _themeMode;
 
-  String get currentApiKey =>
-      _llmProvider == LlmProvider.openai ? _openaiApiKey : _geminiApiKey;
-  String get currentModel =>
-      _llmProvider == LlmProvider.openai ? _openaiModel : _geminiModel;
+  String get currentApiKey {
+    switch (_llmProvider) {
+      case LlmProvider.openai:
+        return _openaiApiKey;
+      case LlmProvider.gemini:
+        return _geminiApiKey;
+      case LlmProvider.openrouter:
+        return _openrouterApiKey;
+    }
+  }
+
+  String get currentModel {
+    switch (_llmProvider) {
+      case LlmProvider.openai:
+        return _openaiModel;
+      case LlmProvider.gemini:
+        return _geminiModel;
+      case LlmProvider.openrouter:
+        return _openrouterModel;
+    }
+  }
+
+  List<String> get currentModelList {
+    switch (_llmProvider) {
+      case LlmProvider.openai:
+        return _openaiModelList;
+      case LlmProvider.gemini:
+        return _geminiModelList;
+      case LlmProvider.openrouter:
+        return _openrouterModelList;
+    }
+  }
 
   // Setters
   Future<void> setMcpPort(int port) async {
@@ -134,6 +201,12 @@ class SettingsNotifier extends AsyncNotifier<void> {
     ref.notifyListeners();
   }
 
+  Future<void> setOpenrouterApiKey(String apiKey) async {
+    _openrouterApiKey = apiKey;
+    await _prefs.setString(_openrouterApiKeyKey, apiKey);
+    ref.notifyListeners();
+  }
+
   Future<void> setOpenaiModel(String model) async {
     _openaiModel = model;
     await _prefs.setString(_openaiModelKey, model);
@@ -143,6 +216,30 @@ class SettingsNotifier extends AsyncNotifier<void> {
   Future<void> setGeminiModel(String model) async {
     _geminiModel = model;
     await _prefs.setString(_geminiModelKey, model);
+    ref.notifyListeners();
+  }
+
+  Future<void> setOpenrouterModel(String model) async {
+    _openrouterModel = model;
+    await _prefs.setString(_openrouterModelKey, model);
+    ref.notifyListeners();
+  }
+
+  Future<void> refreshModelList(List<String> models) async {
+    switch (_llmProvider) {
+      case LlmProvider.openai:
+        _openaiModelList = models;
+        await _prefs.setStringList(_openaiModelListKey, models);
+        break;
+      case LlmProvider.gemini:
+        _geminiModelList = models;
+        await _prefs.setStringList(_geminiModelListKey, models);
+        break;
+      case LlmProvider.openrouter:
+        _openrouterModelList = models;
+        await _prefs.setStringList(_openrouterModelListKey, models);
+        break;
+    }
     ref.notifyListeners();
   }
 }
