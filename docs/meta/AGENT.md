@@ -1,30 +1,50 @@
 # AGENT.md - AI Design Inspiration Hub
 
-## Build/Test Commands
-- **Build**: `flutter build macos --release`
-- **Run debug**: `flutter run -d macos`
-- **Test all**: `flutter test`
-- **Test single**: `flutter test test/models/screenshot_test.dart`
-- **Code gen**: `flutter pub run build_runner build --delete-conflicting-outputs`
-- **Analyze**: `flutter analyze`
-- **Format**: `flutter format lib/`
+## Build/Lint/Test Commands
+```bash
+flutter run -d macos                # Run debug build
+flutter test                         # Run all tests
+flutter test test/models/screenshot_test.dart  # Run single test
+flutter analyze                      # Lint/static analysis (0 errors)
+flutter format lib/                  # Format code
+flutter pub run build_runner build --delete-conflicting-outputs  # Code generation
+flutter build macos --release        # Production build
+```
 
-## Architecture
-- **Pattern**: Repository + Provider (state) + Service layers
-- **Database**: SQLite via sqflite_common_ffi in `DatabaseService`
-- **State**: Provider pattern (`ScreenshotProvider`, `SettingsProvider`)
-- **Data flow**: UI → Provider → Repository → Database/FileStorage services
-- **MCP integration**: HTTP server via shelf for AI agent communication
+## Codebase Structure
+```
+lib/
+├── theme/              # Design system (AppTheme, AppColors, AppShadows, AppBlurs, AppInteractions)
+├── widgets/            # 30+ modern UI components (app_button, app_card, app_modal, etc.)
+├── screens/            # Home, Settings, Detail, DesignSystemDemo
+├── providers/          # Riverpod state management (screenshot, settings, MCP server)
+├── repositories/       # Data layer (ScreenshotRepository)
+├── services/           # Business logic (Database, FileStorage, ImageAnalysis, LLM, MCP)
+├── models/             # Data classes (Screenshot, Category, Tag, DesignSpec)
+└── main.dart          # Entry point
 
-## Key Components
-- **Models**: Screenshot, Category, Tag, DesignSpecification (JSON serializable with .g.dart files)
-- **Services**: DatabaseService, FileStorageService, ImageAnalysisService, McpServerService, ExportService
-- **Testing**: flutter_test framework with testWidgets/expect patterns
+Key Databases:
+- SQLite (sqflite_common_ffi): Screenshots, categories, tags, metadata
+- File Storage: Images at ~/ADH-Library/ (configurable)
 
-## Missing/Incomplete Features
-- **Advanced Search**: Tag/category/date filtering (UI exists, logic basic)
-- **UI/UX**: Drag & drop upload, bulk operations, grid controls, image editing
-- **Testing**: Proper unit/widget tests (only placeholder smoke test exists)
+State Management:
+- Riverpod (flutter_riverpod ^2.4.0): Providers for screenshots, settings, MCP server
+- Data flow: UI → Provider → Repository → Database/FileStorage services
+```
+
+## Design System (NEW - ✅ COMPLETE)
+- **Color System**: Semantic colors (primaryAccent, baseBackground, elevatedLayerTwo, textPrimary, etc.)
+- **Elevation System**: 5 levels with context-aware light/dark shadows via AppShadows
+- **Typography**: 10 scales (Display, Heading 1-4, Body, Caption, Code) with proper line heights
+- **Spacing**: 7 tokens (XS 4px → XXXL 48px)
+- **Border Radius**: 5 variants (4px → 20px) 
+- **Blur Effects**: Glassmorphic modals, navigation, overlay blurs via AppBlurs
+- **Interactions**: 150ms micro, 200ms scale, 300ms large transitions with proper curves
+
+Components:
+- Buttons (3 variants), Cards, Forms (TextInput, Toggle, Dropdown)
+- Modals, Toast, Empty/Error/Loading states, Badges, Context menu, Settings sections
+- See DESIGN_SYSTEM.md for complete reference
 
 ## ✅ **LLM Integration - COMPLETED**
 
@@ -58,10 +78,19 @@
 3. **UI/UX Improvements** - Drag & drop upload, bulk operations, image editing
 5. **Performance Optimization** - Lazy loading, caching for large libraries
 
-## Code Style (analysis_options.yaml)
-- **Imports**: Single quotes preferred (`prefer_single_quotes`)
-- **Constructors**: Use const where possible (`prefer_const_constructors`)
-- **Finals**: Prefer final fields (`prefer_final_fields`)
-- **Print**: Avoid print statements (`avoid_print`)
-- **Widget order**: Child properties last (`sort_child_properties_last`)
-- **Framework**: macOS-native UI via macos_ui package, not Material Design
+## Code Style & Conventions
+**Linting Rules (analysis_options.yaml)**:
+- Imports: Single quotes (`prefer_single_quotes`)
+- Constructors: Use const (`prefer_const_constructors`)
+- Finals: Prefer final fields (`prefer_final_fields`)
+- Avoid print statements (`avoid_print`)
+- Widget order: Child properties last (`sort_child_properties_last`)
+
+**Theme System (IMPORTANT)**:
+- ❌ NEVER hardcode colors: Use `AppTheme.of(context)` → semantic names (e.g., `colors.textPrimary`)
+- ❌ NEVER use magic numbers for dimensions: Use `AppTheme.spacing*` or `AppTheme.radius*`
+- ✅ Always use Typography helpers: `AppTheme.heading3(context)`, `AppTheme.bodyRegular(context)`
+- ✅ Use AppShadows for elevation: `AppShadows.elevation2(context)`
+- ✅ Frame: macOS-native UI (macos_ui), no Material Design
+
+**Import Order**: dart: → package: → relative imports (single quotes)
