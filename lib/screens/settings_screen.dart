@@ -101,7 +101,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final mcpServerStatus = ref.watch(mcpServerNotifierProvider);
 
     return MacosScaffold(
-      backgroundColor: AppTheme.of(context).backgroundLight,
+      backgroundColor: AppTheme.of(context).baseBackground,
       toolBar: ToolBar(
         title: const Text('Settings'),
         actions: [
@@ -193,8 +193,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         height: 12,
                         decoration: BoxDecoration(
                           color: mcpServerStatus.value == true
-                              ? AppTheme.of(context).success
-                              : AppTheme.of(context).textMuted,
+                               ? AppTheme.of(context).success
+                               : AppTheme.of(context).textTertiary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -439,9 +439,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.of(context).backgroundSidebar,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                                   color: AppTheme.of(context).elevatedLayerTwo,
+                                   borderRadius: BorderRadius.circular(4),
+                                 ),
                                 child: Text(
                                   key,
                                   style: TextStyle(

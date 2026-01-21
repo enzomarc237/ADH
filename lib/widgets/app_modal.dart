@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:macos_ui/macos_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/app_blurs.dart';
@@ -97,7 +96,6 @@ class _AppModalState extends State<AppModal> with SingleTickerProviderStateMixin
       builder: (context, child) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          barrierColor: Colors.black.withValues(alpha: 0.5 * _fadeAnimation.value),
           child: GestureDetector(
             onTap: widget.barrierDismissible ? _handleDismiss : null,
             child: Scaffold(

@@ -23,7 +23,7 @@ class StorageOverview extends StatelessWidget {
       margin: const EdgeInsets.all(AppTheme.spacingMd),
       padding: const EdgeInsets.all(AppTheme.spacingMd),
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundLight,
+        color: AppTheme.of(context).baseBackground,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(color: AppTheme.of(context).borderLight),
       ),
@@ -38,14 +38,14 @@ class StorageOverview extends StatelessWidget {
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: AppTheme.of(context)
-                      .primaryOrange
+                      .primaryAccent
                       .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
                 ),
                 child: Icon(
                   CupertinoIcons.cloud_fill,
                   size: 16,
-                  color: AppTheme.of(context).primaryOrange,
+                  color: AppTheme.of(context).primaryAccent,
                 ),
               ),
               const SizedBox(width: AppTheme.spacingSm),
@@ -92,7 +92,7 @@ class StorageOverview extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingSm),
               decoration: BoxDecoration(
-                color: AppTheme.of(context).primaryOrange,
+                color: AppTheme.of(context).primaryAccent,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
               ),
               child: const Center(
@@ -118,6 +118,6 @@ class StorageOverview extends StatelessWidget {
     } else if (percentage > 0.7) {
       return AppTheme.of(context).warning;
     }
-    return AppTheme.of(context).primaryOrange;
+    return AppTheme.of(context).primaryAccent;
   }
 }

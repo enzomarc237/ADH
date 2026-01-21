@@ -12,7 +12,7 @@ import '../widgets/app_toast.dart';
 import '../widgets/app_empty_state.dart';
 import '../widgets/app_error_state.dart';
 import '../widgets/app_modal.dart';
-import '../widgets/app_view_toggle.dart';
+import '../widgets/app_view_toggle.dart' as toggle_widget;
 
 /// Design system demo screen showcasing all modern components
 class DesignSystemDemoScreen extends StatefulWidget {
@@ -26,7 +26,7 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
   late TextEditingController _textController;
   bool _toggleValue = false;
   String? _selectedOption = '1';
-  AppViewType _viewType = AppViewType.grid;
+  toggle_widget.AppViewType _viewType = toggle_widget.AppViewType.grid;
 
   @override
   void initState() {
@@ -68,7 +68,7 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
                         color: colors.textSecondary,
                       ),
                     ),
-                    SizedBox(height: AppTheme.spacingXxxxl),
+                    SizedBox(height: AppTheme.spacingXxxl),
 
                     // Buttons Section
                     _buildSection(
@@ -211,14 +211,14 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
                     _buildSection(
                       title: 'View Toggle',
                       children: [
-                        AppViewToggle(
+                        toggle_widget.AppViewToggle(
                           value: _viewType,
                           onChanged: (view) =>
                               setState(() => _viewType = view),
                         ),
                         SizedBox(height: AppTheme.spacingMd),
                         Text(
-                          'Current view: ${_viewType == AppViewType.grid ? 'Grid' : 'List'}',
+                          'Current view: ${_viewType == toggle_widget.AppViewType.grid ? 'Grid' : 'List'}',
                           style: AppTheme.bodySmall(context),
                         ),
                       ],
@@ -316,7 +316,7 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
                       ],
                     ),
 
-                    SizedBox(height: AppTheme.spacingXxxxl),
+                    SizedBox(height: AppTheme.spacingXxxl),
                   ],
                 ),
               ),
@@ -433,9 +433,4 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
       ),
     );
   }
-}
-
-enum AppViewType {
-  grid,
-  list,
 }

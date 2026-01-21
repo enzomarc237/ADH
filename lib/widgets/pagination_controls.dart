@@ -167,7 +167,7 @@ class _NavArrowButtonState extends State<_NavArrowButton> {
           height: 32,
           decoration: BoxDecoration(
             color: widget.isEnabled && _isHovering
-                ? AppTheme.of(context).backgroundLight
+                ? AppTheme.of(context).baseBackground
                 : const Color(0x00000000),
             borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             border: Border.all(
@@ -181,7 +181,7 @@ class _NavArrowButtonState extends State<_NavArrowButton> {
             size: 14,
             color: widget.isEnabled
                 ? AppTheme.of(context).textSecondary
-                : AppTheme.of(context).textMuted,
+                : AppTheme.of(context).textTertiary,
           ),
         ),
       ),
@@ -220,9 +220,9 @@ class _PageButtonState extends State<_PageButton> {
           height: 32,
           decoration: BoxDecoration(
             color: widget.isSelected
-                ? AppTheme.of(context).primaryOrange
+                ? AppTheme.of(context).primaryAccent
                 : _isHovering
-                    ? AppTheme.of(context).backgroundLight
+                    ? AppTheme.of(context).baseBackground
                     : const Color(0x00000000),
             borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             border: widget.isSelected

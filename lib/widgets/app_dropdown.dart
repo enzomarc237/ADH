@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:macos_ui/macos_ui.dart';
 
 import '../theme/app_theme.dart';
 
@@ -52,7 +51,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
           cursor: widget.enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
           child: GestureDetector(
             onTap: widget.enabled
-                ? () => _showDropdownMenu(context, colors, selectedItem)
+                ? () => _showDropdownMenu(context, selectedItem)
                 : null,
             child: Container(
               padding: EdgeInsets.symmetric(
@@ -105,9 +104,9 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
   void _showDropdownMenu(
     BuildContext context,
-    AppTheme colors,
     AppDropdownItem<T>? selectedItem,
   ) {
+    final colors = AppTheme.of(context);
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final offset = renderBox.localToGlobal(Offset.zero);
 

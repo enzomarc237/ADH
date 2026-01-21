@@ -180,7 +180,7 @@ class _AppToastWidgetState extends State<_AppToastWidget>
     );
   }
 
-  (Color, Color, IconData) _getStyleForType(AppTheme colors) {
+  (Color, Color, IconData) _getStyleForType(AppColors colors) {
     return switch (widget.type) {
       AppToastType.success => (
           colors.success.withValues(alpha: 0.95),

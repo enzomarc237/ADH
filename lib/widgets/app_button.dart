@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:macos_ui/macos_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/app_shadows.dart';
@@ -73,14 +72,14 @@ class _AppButtonState extends State<AppButton> with SingleTickerProviderStateMix
     }
   }
 
-  void _handleMouseDown(PointerEvent event) {
+  void _handleMouseDown(TapDownDetails details) {
     if (!widget.isDisabled && !widget.isLoading) {
       setState(() => _isPressed = true);
       _scaleController.forward();
     }
   }
 
-  void _handleMouseUp(PointerEvent event) {
+  void _handleMouseUp(TapUpDetails details) {
     if (!widget.isDisabled && !widget.isLoading) {
       setState(() => _isPressed = false);
       _scaleController.reverse();

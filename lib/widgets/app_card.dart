@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:macos_ui/macos_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/app_shadows.dart';

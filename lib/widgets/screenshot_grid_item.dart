@@ -48,15 +48,15 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
             constraints: const BoxConstraints(minHeight: 200),
             decoration: BoxDecoration(
               color: widget.isSelected
-                  ? AppTheme.of(context).primaryOrange.withValues(alpha: 0.08)
-                  : AppTheme.of(context).backgroundCard,
+                  ? AppTheme.of(context).primaryAccent.withValues(alpha: 0.08)
+                  : AppTheme.of(context).cardLayerOne,
               borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
               border: Border.all(
                 color: widget.isSelected
-                    ? AppTheme.of(context).primaryOrange
+                    ? AppTheme.of(context).primaryAccent
                     : _isHovering
                         ? AppTheme.of(context)
-                            .primaryOrange
+                            .primaryAccent
                             .withValues(alpha: 0.3)
                         : AppTheme.of(context).borderLight,
                 width: widget.isSelected ? 2 : 1,
@@ -109,7 +109,7 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                                       padding: const EdgeInsets.all(4),
                                       decoration: BoxDecoration(
                                         color: widget.isSelected
-                                            ? AppTheme.of(context).primaryOrange
+                                            ? AppTheme.of(context).primaryAccent
                                             : CupertinoColors.white
                                                 .withValues(alpha: 0.3),
                                         shape: BoxShape.circle,
@@ -167,7 +167,7 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.of(context).primaryOrange,
+                              color: AppTheme.of(context).primaryAccent,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -186,7 +186,7 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                             child: Icon(
                               CupertinoIcons.ellipsis_vertical,
                               size: 16,
-                              color: AppTheme.of(context).textMuted,
+                              color: AppTheme.of(context).textTertiary,
                             ),
                           ),
                         ],
@@ -236,14 +236,14 @@ class _ScreenshotGridItemState extends ConsumerState<ScreenshotGridItem> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.of(context).backgroundLight,
+                                color: AppTheme.of(context).baseBackground,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 tag,
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: AppTheme.of(context).textMuted,
+                                  color: AppTheme.of(context).textTertiary,
                                 ),
                               ),
                             );

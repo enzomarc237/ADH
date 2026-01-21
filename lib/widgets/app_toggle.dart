@@ -118,10 +118,9 @@ class _AppToggleState extends State<AppToggle> with SingleTickerProviderStateMix
     );
   }
 
-  Widget _buildToggleSwitch(BuildContext context, AppTheme colors) {
+  Widget _buildToggleSwitch(BuildContext context, AppColors colors) {
     const switchWidth = 44.0;
     const switchHeight = 24.0;
-    const knobRadius = 10.0;
     const padding = 2.0;
 
     return AnimatedBuilder(
@@ -173,7 +172,7 @@ class _AppToggleState extends State<AppToggle> with SingleTickerProviderStateMix
     );
   }
 
-  Color _getBackgroundColor(BuildContext context, AppTheme colors) {
+  Color _getBackgroundColor(BuildContext context, AppColors colors) {
     if (!widget.enabled) {
       return colors.accentedLayer.withValues(alpha: 0.5);
     }

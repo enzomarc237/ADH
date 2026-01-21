@@ -30,7 +30,7 @@ class ScreenshotsView extends ConsumerWidget {
     final selectedScreenshots = ref.watch(selectedScreenshotsProvider);
 
     return Container(
-      color: AppTheme.of(context).backgroundLight,
+      color: AppTheme.of(context).baseBackground,
       child: Column(
         children: [
           // Search bar with real-time filter
@@ -331,7 +331,7 @@ class ScreenshotsView extends ConsumerWidget {
           MacosIcon(
             CupertinoIcons.photo_on_rectangle,
             size: 64,
-            color: AppTheme.of(context).textMuted,
+            color: AppTheme.of(context).textTertiary,
           ),
           SizedBox(height: AppTheme.spacingLg),
           Text(

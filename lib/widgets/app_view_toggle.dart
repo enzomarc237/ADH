@@ -72,7 +72,7 @@ class _AppViewToggleState extends State<AppViewToggle> {
     required AppViewType view,
     required IconData icon,
     required String label,
-    required AppTheme colors,
+    required AppColors colors,
   }) {
     final isActive = widget.value == view;
     final isHovered = _hoveredView == view;

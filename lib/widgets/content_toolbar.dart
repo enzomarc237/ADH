@@ -43,7 +43,7 @@ class ContentToolbar extends StatelessWidget {
         vertical: AppTheme.spacingMd,
       ),
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundCard,
+        color: AppTheme.of(context).cardLayerOne,
         border: Border(
           bottom: BorderSide(color: AppTheme.of(context).borderLight),
         ),
@@ -130,7 +130,7 @@ class _SearchFieldState extends State<_SearchField> {
     return Container(
       height: 36,
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundLight,
+        color: AppTheme.of(context).baseBackground,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(color: AppTheme.of(context).borderLight),
       ),
@@ -145,7 +145,7 @@ class _SearchFieldState extends State<_SearchField> {
           child: Icon(
             CupertinoIcons.search,
             size: 16,
-            color: AppTheme.of(context).textMuted,
+            color: AppTheme.of(context).textTertiary,
           ),
         ),
         suffix: widget.value.isNotEmpty
@@ -159,7 +159,7 @@ class _SearchFieldState extends State<_SearchField> {
                   child: Icon(
                     CupertinoIcons.xmark_circle_fill,
                     size: 16,
-                    color: AppTheme.of(context).textMuted,
+                    color: AppTheme.of(context).textTertiary,
                   ),
                 ),
               )
@@ -205,7 +205,7 @@ class _ToolbarButtonState extends State<_ToolbarButton> {
           ),
           decoration: BoxDecoration(
             color: _isHovering
-                ? AppTheme.of(context).backgroundLight
+                ? AppTheme.of(context).baseBackground
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
             border: Border.all(color: AppTheme.of(context).borderLight),
@@ -225,7 +225,7 @@ class _ToolbarButtonState extends State<_ToolbarButton> {
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: AppTheme.of(context).primaryOrange,
+                          color: AppTheme.of(context).primaryAccent,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -293,7 +293,7 @@ class _SortDropdownState extends State<_SortDropdown> {
           ),
           decoration: BoxDecoration(
             color: _isHovering
-                ? AppTheme.of(context).backgroundLight
+                ? AppTheme.of(context).baseBackground
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
             border: Border.all(color: AppTheme.of(context).borderLight),
@@ -312,7 +312,7 @@ class _SortDropdownState extends State<_SortDropdown> {
               Icon(
                 CupertinoIcons.chevron_down,
                 size: 12,
-                color: AppTheme.of(context).textMuted,
+                color: AppTheme.of(context).textTertiary,
               ),
             ],
           ),
@@ -375,7 +375,7 @@ class _ViewModeToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundLight,
+        color: AppTheme.of(context).baseBackground,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(color: AppTheme.of(context).borderLight),
       ),
@@ -417,7 +417,7 @@ class _ViewModeButton extends StatelessWidget {
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.of(context).primaryOrange
+              ? AppTheme.of(context).primaryAccent
               : Colors.transparent,
           borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
         ),
@@ -464,7 +464,7 @@ class _FilterPopupState extends State<_FilterPopup> {
       height: 300,
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundCard,
+        color: AppTheme.of(context).cardLayerOne,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
       ),
       child: Column(
@@ -488,7 +488,7 @@ class _FilterPopupState extends State<_FilterPopup> {
                   child: Text(
                     'Done',
                     style: AppTheme.labelMedium(context).copyWith(
-                      color: AppTheme.of(context).primaryOrange,
+                      color: AppTheme.of(context).primaryAccent,
                     ),
                   ),
                 ),
@@ -529,12 +529,12 @@ class _FilterPopupState extends State<_FilterPopup> {
                                 height: 20,
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppTheme.of(context).primaryOrange
+                                      ? AppTheme.of(context).primaryAccent
                                       : Colors.transparent,
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
                                     color: isSelected
-                                        ? AppTheme.of(context).primaryOrange
+                                        ? AppTheme.of(context).primaryAccent
                                         : AppTheme.of(context).borderMedium,
                                   ),
                                 ),

@@ -87,7 +87,7 @@ class AppStatusBadge extends StatelessWidget {
     );
   }
 
-  (Color, Color, IconData?) _getColorsForType(AppTheme colors) {
+  (Color, Color, IconData?) _getColorsForType(AppColors colors) {
     return switch (type) {
       AppStatusBadgeType.success => (
           colors.success.withValues(alpha: 0.2),

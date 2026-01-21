@@ -28,7 +28,7 @@ class _FolderCardState extends State<FolderCard> {
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.accentColor ?? AppTheme.of(context).primaryOrange;
+    final color = widget.accentColor ?? AppTheme.of(context).primaryAccent;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
@@ -40,7 +40,7 @@ class _FolderCardState extends State<FolderCard> {
           width: 160,
           padding: const EdgeInsets.all(AppTheme.spacingMd),
           decoration: BoxDecoration(
-            color: AppTheme.of(context).backgroundCard,
+            color: AppTheme.of(context).cardLayerOne,
             borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
             border: Border.all(
               color: _isHovering
@@ -103,7 +103,7 @@ class _FolderCardState extends State<FolderCard> {
                   child: Icon(
                     CupertinoIcons.ellipsis_vertical,
                     size: 16,
-                    color: AppTheme.of(context).textMuted,
+                    color: AppTheme.of(context).textTertiary,
                   ),
                 ),
             ],

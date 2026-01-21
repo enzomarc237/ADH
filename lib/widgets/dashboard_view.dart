@@ -35,7 +35,7 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppTheme.of(context).backgroundLight,
+      color: AppTheme.of(context).baseBackground,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -78,7 +78,7 @@ class DashboardView extends StatelessWidget {
           icon: CupertinoIcons.photo_on_rectangle,
           label: 'Total Screenshots',
           value: totalScreenshots.toString(),
-          color: AppTheme.of(context).primaryOrange,
+          color: AppTheme.of(context).primaryAccent,
         ),
         const SizedBox(width: AppTheme.spacingLg),
         _StatCard(
@@ -125,7 +125,7 @@ class _StatCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppTheme.spacingLg),
         decoration: BoxDecoration(
-          color: AppTheme.of(context).backgroundCard,
+          color: AppTheme.of(context).cardLayerOne,
           borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
           border: Border.all(color: AppTheme.of(context).borderLight),
           boxShadow: AppTheme.cardShadow(context),

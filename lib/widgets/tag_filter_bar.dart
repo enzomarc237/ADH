@@ -41,7 +41,7 @@ class _TagFilterBarState extends ConsumerState<TagFilterBar> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundLight,
+        color: AppTheme.of(context).baseBackground,
         border: Border(
           bottom: BorderSide(
             color: AppTheme.of(context).borderLight,
@@ -143,8 +143,8 @@ class _FilterChipState extends State<_FilterChip> {
             color: widget.isSelected
                 ? AppTheme.of(context).info.withValues(alpha: 0.15)
                 : _isHovering
-                    ? AppTheme.of(context).backgroundCard
-                    : AppTheme.of(context).backgroundLight,
+                    ? AppTheme.of(context).cardLayerOne
+                    : AppTheme.of(context).baseBackground,
             border: Border.all(
               color: widget.isSelected
                   ? AppTheme.of(context).info
@@ -163,7 +163,7 @@ class _FilterChipState extends State<_FilterChip> {
                   size: 14,
                   color: widget.isSelected
                       ? AppTheme.of(context).info
-                      : AppTheme.of(context).textMuted,
+                      : AppTheme.of(context).textTertiary,
                 ),
                 const SizedBox(width: AppTheme.spacingSm),
               ],
@@ -175,7 +175,7 @@ class _FilterChipState extends State<_FilterChip> {
                       widget.isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: widget.isSelected
                       ? AppTheme.of(context).info
-                      : AppTheme.of(context).textMuted,
+                      : AppTheme.of(context).textTertiary,
                 ),
               ),
             ],

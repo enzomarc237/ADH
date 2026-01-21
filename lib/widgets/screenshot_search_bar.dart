@@ -20,7 +20,7 @@ class ScreenshotSearchBar extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundLight,
+        color: AppTheme.of(context).baseBackground,
         border: Border(
           bottom: BorderSide(
             color: AppTheme.of(context).borderLight,

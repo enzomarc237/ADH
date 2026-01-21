@@ -25,7 +25,7 @@ class RecommendedSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spacingLg),
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundCard,
+        color: AppTheme.of(context).cardLayerOne,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(color: AppTheme.of(context).borderLight),
       ),
@@ -53,7 +53,7 @@ class RecommendedSection extends StatelessWidget {
           width: 4,
           height: 20,
           decoration: BoxDecoration(
-            color: AppTheme.of(context).primaryOrange,
+            color: AppTheme.of(context).primaryAccent,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -122,7 +122,7 @@ class RecommendedSection extends StatelessWidget {
     return Container(
       height: 80,
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundLight,
+        color: AppTheme.of(context).baseBackground,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(color: AppTheme.of(context).borderLight),
       ),

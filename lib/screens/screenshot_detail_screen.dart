@@ -159,7 +159,7 @@ class _ScreenshotDetailScreenState
         minWidth: 380,
         maxWidth: 480,
         decoration: BoxDecoration(
-          color: AppTheme.of(context).backgroundSidebar,
+          color: AppTheme.of(context).elevatedLayerTwo,
         ),
         builder: (context, scrollController) {
           return SingleChildScrollView(
@@ -195,7 +195,7 @@ class _ScreenshotDetailScreenState
         },
       ),
       child: MacosScaffold(
-        backgroundColor: AppTheme.of(context).backgroundLight,
+        backgroundColor: AppTheme.of(context).baseBackground,
         toolBar: ToolBar(
           leading: MacosBackButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -286,7 +286,7 @@ class _ScreenshotDetailScreenState
           decoration: BoxDecoration(
             border: Border.all(color: AppTheme.of(context).borderLight),
             borderRadius: BorderRadius.circular(8),
-            color: AppTheme.of(context).backgroundLight,
+            color: AppTheme.of(context).baseBackground,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -360,7 +360,7 @@ class _ScreenshotDetailScreenState
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundSidebar.withValues(alpha: 0.5),
+        color: AppTheme.of(context).elevatedLayerTwo.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppTheme.of(context).borderLight),
       ),
@@ -431,7 +431,7 @@ class _ScreenshotDetailScreenState
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color: AppTheme.of(context)
-                                  .backgroundSidebar
+                                  .elevatedLayerTwo
                                   .withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(4),
                             ),
@@ -490,7 +490,7 @@ class _ScreenshotDetailScreenState
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color: AppTheme.of(context)
-                                  .backgroundSidebar
+                                  .elevatedLayerTwo
                                   .withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(4),
                             ),
@@ -670,7 +670,7 @@ class _ScreenshotDetailScreenState
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.of(context).backgroundSidebar.withValues(alpha: 0.3),
+        color: AppTheme.of(context).elevatedLayerTwo.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppTheme.of(context).borderLight),
       ),

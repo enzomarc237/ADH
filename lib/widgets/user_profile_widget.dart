@@ -40,7 +40,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
           padding: const EdgeInsets.all(AppTheme.spacingMd),
           decoration: BoxDecoration(
             color: _isHovering
-                ? AppTheme.of(context).backgroundLight
+                ? AppTheme.of(context).baseBackground
                 : const Color(0x00000000),
             borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
           ),
@@ -51,7 +51,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppTheme.of(context).primaryOrange,
+                  color: AppTheme.of(context).primaryAccent,
                   borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
                 ),
                 child: Center(
@@ -101,7 +101,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                   child: Icon(
                     CupertinoIcons.ellipsis,
                     size: 18,
-                    color: AppTheme.of(context).textMuted,
+                    color: AppTheme.of(context).textTertiary,
                   ),
                 ),
             ],

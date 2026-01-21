@@ -20,7 +20,7 @@ class DashboardHeader extends StatelessWidget {
     final displayName = userName ?? 'User';
 
     return Container(
-      color: AppTheme.of(context).backgroundCard,
+      color: AppTheme.of(context).cardLayerOne,
       padding: const EdgeInsets.symmetric(
         horizontal: AppTheme.spacingXl,
         vertical: AppTheme.spacingLg,
@@ -95,11 +95,11 @@ class _ActionButtonState extends State<_ActionButton> {
           decoration: BoxDecoration(
             color: widget.isPrimary
                 ? (_isHovering
-                    ? AppTheme.of(context).primaryOrangeDark
-                    : AppTheme.of(context).primaryOrange)
+                    ? AppTheme.of(context).primaryAccent
+                    : AppTheme.of(context).primaryAccent)
                 : (_isHovering
                     ? AppTheme.of(context).borderLight
-                    : AppTheme.of(context).backgroundCard),
+                    : AppTheme.of(context).cardLayerOne),
             borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
             border: widget.isPrimary
                 ? null
