@@ -201,6 +201,7 @@ class _ScreenshotDetailScreenState
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(_screenshot?.title ?? 'Screenshot Details'),
+          titleWidth: 250.0,
           actions: [
             if (!_isLoading && _screenshot != null)
               ToolBarIconButton(

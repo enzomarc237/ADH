@@ -63,8 +63,8 @@ void main() async {
   trayManager.addListener(trayManagerHandler);
 
   runApp(
-    ProviderScope(
-      child: const MyApp(),
+    const ProviderScope(
+      child: MyApp(),
     ),
   );
 }
