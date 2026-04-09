@@ -22,6 +22,7 @@ class ScreenshotRepository {
         'creation_date': screenshot.creationDate.toIso8601String(),
         'source_url': screenshot.sourceUrl,
         'upload_timestamp': screenshot.uploadTimestamp.toIso8601String(),
+        'is_favorite': screenshot.isFavorite ? 1 : 0,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -118,6 +119,7 @@ class ScreenshotRepository {
     DateTime? dateTo,
     int? limit,
     int? offset,
+    bool? isFavorite,
   }) async {
     final db = await _databaseService.database;
 
@@ -168,6 +170,11 @@ class ScreenshotRepository {
     if (dateTo != null) {
       conditions.add('s.creation_date <= ?');
       args.add(dateTo.toIso8601String());
+    }
+
+    if (isFavorite != null) {
+      conditions.add('s.is_favorite = ?');
+      args.add(isFavorite ? 1 : 0);
     }
 
     if (joins.isNotEmpty) {
@@ -223,6 +230,7 @@ class ScreenshotRepository {
       creationDate: DateTime.parse(row['creation_date'] as String),
       sourceUrl: row['source_url'] as String?,
       uploadTimestamp: DateTime.parse(row['upload_timestamp'] as String),
+      isFavorite: (row['is_favorite'] as int) == 1,
       tags: tags,
       categories: categories,
     );
@@ -279,6 +287,19 @@ class ScreenshotRepository {
       await _ensureCategoryExists(category);
       await _linkScreenshotCategory(screenshot.id, category);
     }
+  }
+
+  Future<void> updateScreenshotFavoriteStatus(
+      String screenshotId, bool isFavorite) async {
+    final db = await _databaseService.database;
+    await db.update(
+      'screenshots',
+      {
+        'is_favorite': isFavorite ? 1 : 0,
+      },
+      where: 'id = ?',
+      whereArgs: [screenshotId],
+    );
   }
 
   Future<void> deleteScreenshot(String id) async {

@@ -6,8 +6,9 @@ import '../services/database_service.dart';
 import '../services/file_storage_service.dart';
 import '../services/image_analysis_service.dart';
 import '../services/export_service.dart';
+import '../services/llm_service.dart';
 import '../repositories/screenshot_repository.dart';
-import 'settings_provider.dart';
+import 'settings_notifier_provider.dart';
 import 'package:uuid/uuid.dart';
 
 class ScreenshotProvider extends ChangeNotifier {
@@ -33,9 +34,10 @@ class ScreenshotProvider extends ChangeNotifier {
 
   ScreenshotProvider({
     required DatabaseService databaseService,
-    required SettingsProvider settingsProvider,
+    required SettingsNotifier settingsProvider,
   }) : _databaseService = databaseService {
-    _analysisService = ImageAnalysisService()..initialize(settingsProvider);
+    final llmService = LlmService(settingsProvider);
+    _analysisService = ImageAnalysisService(llmService);
     _repository = ScreenshotRepository(_databaseService);
     loadScreenshots();
     loadTagsAndCategories();
@@ -80,10 +82,11 @@ class ScreenshotProvider extends ChangeNotifier {
 
     try {
       final offset = page * _pageSize;
-      
+
       // Build filter params
       final tagsFilter = _selectedTags.isEmpty ? null : _selectedTags;
-      final categoriesFilter = _selectedCategories.isEmpty ? null : _selectedCategories;
+      final categoriesFilter =
+          _selectedCategories.isEmpty ? null : _selectedCategories;
       final queryFilter = _searchQuery?.isEmpty ?? true ? null : _searchQuery;
 
       final screenshots = await _repository.getAllScreenshots(
@@ -131,7 +134,7 @@ class ScreenshotProvider extends ChangeNotifier {
   }) async {
     try {
       // Save image file
-      final imagePath = await _fileStorageService.saveImage(imageFile);
+      final imagePath = await _fileStorageService.saveFile(imageFile);
 
       // Create screenshot object
       final screenshot = Screenshot(
@@ -152,7 +155,8 @@ class ScreenshotProvider extends ChangeNotifier {
       // Generate thumbnail
       final thumbnailPath =
           await _fileStorageService.getThumbnailPath(imagePath);
-      await _analysisService.generateThumbnail(imagePath, thumbnailPath);
+      // Note: thumbnail generation is handled automatically in FileStorageService
+      // await _analysisService.generateThumbnail(imagePath, thumbnailPath);
 
       // Start image analysis in background
       _analyzeScreenshotInBackground(screenshot);

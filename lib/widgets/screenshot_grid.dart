@@ -7,7 +7,7 @@ import 'screenshot_grid_item.dart';
 class ScreenshotGrid extends ConsumerWidget {
   final List<Screenshot> screenshots;
   final Function(Screenshot) onTap;
-  final VoidCallback? onFavorite;
+  final Function(Screenshot)? onFavorite;
   final VoidCallback? onDelete;
   final Set<String>? selectedIds;
   final Function(Set<String>)? onSelectionChanged;
@@ -51,7 +51,7 @@ class ScreenshotGrid extends ConsumerWidget {
 
         try {
           final screenshot = screenshots[index];
-          
+
           // Validate screenshot has required fields
           if (screenshot.id.isEmpty || screenshot.imagePath.isEmpty) {
             return const SizedBox.shrink();
@@ -63,11 +63,11 @@ class ScreenshotGrid extends ConsumerWidget {
             context: context,
             screenshot: screenshot,
             isSelected: isSelected,
-            );
-              } catch (e) {
-                debugPrint('Error building grid item at index $index: $e');
-                return const SizedBox.shrink();
-              }
+          );
+        } catch (e) {
+          debugPrint('Error building grid item at index $index: $e');
+          return const SizedBox.shrink();
+        }
       },
     );
   }
@@ -80,7 +80,7 @@ class ScreenshotGrid extends ConsumerWidget {
     return ScreenshotGridItem(
       screenshot: screenshot,
       onTap: () => onTap(screenshot),
-      onFavorite: onFavorite,
+      onFavorite: onFavorite != null ? () => onFavorite!(screenshot) : null,
       onDelete: onDelete,
       isSelected: isSelected,
       onSelectionChanged: onSelectionChanged != null

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macos_ui/macos_ui.dart';
 import '../providers/screenshot_providers.dart';
 import '../providers/focus_providers.dart';
+import '../theme/app_theme.dart';
 
 class ScreenshotSearchBar extends ConsumerWidget {
   final VoidCallback onSearchChanged;
@@ -19,16 +20,16 @@ class ScreenshotSearchBar extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: CupertinoColors.systemBackground,
-        border: const Border(
+        color: AppTheme.of(context).baseBackground,
+        border: Border(
           bottom: BorderSide(
-            color: CupertinoColors.systemGrey5,
+            color: AppTheme.of(context).borderLight,
             width: 0.5,
           ),
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppTheme.spacingLg),
         child: Row(
           children: [
             Expanded(
@@ -41,18 +42,19 @@ class ScreenshotSearchBar extends ConsumerWidget {
                 },
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppTheme.spacingMd),
             // Clear filters button
             if (searchQuery.isNotEmpty ||
                 ref.watch(selectedTagsProvider).isNotEmpty ||
                 ref.watch(showFavoritesOnlyProvider))
               CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: AppTheme.spacingMd),
                 child: Text(
                   'Clear',
                   style: TextStyle(
-                    color: CupertinoColors.systemBlue,
-                    fontSize: 13,
+                    color: AppTheme.of(context).info,
+                    fontSize: AppTheme.bodySmall(context).fontSize,
                   ),
                 ),
                 onPressed: () {

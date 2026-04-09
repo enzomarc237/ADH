@@ -27,7 +27,7 @@ class FileStorageService {
     return thumbsDir.path;
   }
 
-  Future<String> saveImage(File imageFile) async {
+  Future<String> saveFile(File imageFile) async {
     final imagesDir = await _imagesDirectory;
     final extension = imageFile.path.split('.').last;
     final filename = '${_uuid.v4()}.$extension';

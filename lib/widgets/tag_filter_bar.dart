@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/screenshot_providers.dart';
+import '../theme/app_theme.dart';
 
 class TagFilterBar extends ConsumerStatefulWidget {
   final List<String> availableTags;
@@ -40,10 +41,10 @@ class _TagFilterBarState extends ConsumerState<TagFilterBar> {
 
     return Container(
       decoration: BoxDecoration(
-        color: CupertinoColors.systemBackground,
-        border: const Border(
+        color: AppTheme.of(context).baseBackground,
+        border: Border(
           bottom: BorderSide(
-            color: CupertinoColors.systemGrey5,
+            color: AppTheme.of(context).borderLight,
             width: 0.5,
           ),
         ),
@@ -52,7 +53,8 @@ class _TagFilterBarState extends ConsumerState<TagFilterBar> {
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spacingXl, vertical: AppTheme.spacingMd),
           child: Row(
             children: [
               // Favorites filter
@@ -61,26 +63,26 @@ class _TagFilterBarState extends ConsumerState<TagFilterBar> {
                 icon: CupertinoIcons.heart_fill,
                 isSelected: showFavoritesOnly,
                 onTap: () {
-                  ref
-                      .read(showFavoritesOnlyProvider.notifier)
-                      .state = !showFavoritesOnly;
+                  ref.read(showFavoritesOnlyProvider.notifier).state =
+                      !showFavoritesOnly;
                   widget.onFilterChanged();
                 },
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spacingSm),
               // Tag divider
               if (widget.availableTags.isNotEmpty) ...[
                 Container(
                   width: 1,
                   height: 24,
-                  color: CupertinoColors.systemGrey5,
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  color: AppTheme.of(context).borderLight,
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.spacingSm),
                 ),
                 // Tags
                 ...widget.availableTags.map((tag) {
                   final isSelected = selectedTags.contains(tag);
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppTheme.spacingSm),
                     child: _FilterChip(
                       label: tag,
                       isSelected: isSelected,
@@ -135,21 +137,22 @@ class _FilterChipState extends State<_FilterChip> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spacingMd, vertical: AppTheme.spacingSm),
           decoration: BoxDecoration(
             color: widget.isSelected
-                ? CupertinoColors.systemBlue.withValues(alpha: 0.15)
+                ? AppTheme.of(context).info.withValues(alpha: 0.15)
                 : _isHovering
-                    ? CupertinoColors.systemGrey6
-                    : CupertinoColors.systemBackground,
+                    ? AppTheme.of(context).cardLayerOne
+                    : AppTheme.of(context).baseBackground,
             border: Border.all(
               color: widget.isSelected
-                  ? CupertinoColors.systemBlue
+                  ? AppTheme.of(context).info
                   : _isHovering
-                      ? CupertinoColors.systemGrey4
-                      : CupertinoColors.systemGrey5,
+                      ? AppTheme.of(context).borderMedium
+                      : AppTheme.of(context).borderLight,
             ),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -159,19 +162,20 @@ class _FilterChipState extends State<_FilterChip> {
                   widget.icon,
                   size: 14,
                   color: widget.isSelected
-                      ? CupertinoColors.systemBlue
-                      : CupertinoColors.systemGrey,
+                      ? AppTheme.of(context).info
+                      : AppTheme.of(context).textTertiary,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppTheme.spacingSm),
               ],
               Text(
                 widget.label,
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: widget.isSelected ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: AppTheme.bodySmall(context).fontSize ?? 12,
+                  fontWeight:
+                      widget.isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: widget.isSelected
-                      ? CupertinoColors.systemBlue
-                      : CupertinoColors.systemGrey,
+                      ? AppTheme.of(context).info
+                      : AppTheme.of(context).textTertiary,
                 ),
               ),
             ],

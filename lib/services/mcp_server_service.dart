@@ -2,17 +2,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 import '../services/database_service.dart';
+import '../services/llm_service.dart';
+import '../services/mcp/mcp_protocol_service.dart';
+import '../services/mcp/mcp_tools.dart';
+import '../services/mcp/mcp_analytics.dart';
 import '../repositories/screenshot_repository.dart';
-import '../providers/settings_provider.dart';
-import 'mcp/mcp_protocol_service.dart';
+import '../providers/settings_notifier_provider.dart';
 
 class McpServerService {
   final DatabaseService _databaseService;
-  final SettingsProvider _settingsProvider;
+  late final SettingsNotifier _settingsNotifier;
+  final LlmService? _llmService;
+  final McpToolsConfiguration _toolsConfig;
   late final ScreenshotRepository _repository;
   late final McpProtocolService _protocolService;
 
@@ -21,11 +27,19 @@ class McpServerService {
 
   McpServerService({
     required DatabaseService databaseService,
-    required SettingsProvider settingsProvider,
+    required Ref ref,
+    LlmService? llmService,
+    McpToolsConfiguration toolsConfig = McpToolsConfiguration.all,
   })  : _databaseService = databaseService,
-        _settingsProvider = settingsProvider {
+        _llmService = llmService,
+        _toolsConfig = toolsConfig {
+    _settingsNotifier = ref.read(settingsNotifierProvider.notifier);
     _repository = ScreenshotRepository(_databaseService);
-    _protocolService = McpProtocolService(_repository);
+    _protocolService = McpProtocolService(
+      _repository,
+      llmService: _llmService,
+      toolsConfig: _toolsConfig,
+    );
   }
 
   bool get isRunning => _isRunning;
@@ -50,8 +64,19 @@ class McpServerService {
       return Response.ok(jsonEncode({
         'status': 'healthy',
         'service': 'AI Design Inspiration Hub MCP Server',
-        'protocol': 'mcp-sse'
+        'protocol': 'mcp-sse',
+        'version': '2.0.0',
+        'ai_enabled': _llmService != null,
+        'tools_config': _toolsConfig.name,
       }));
+    });
+
+    // Analytics endpoint
+    router.get('/mcp/analytics', (Request request) {
+      return Response.ok(
+        jsonEncode(McpAnalytics().getSummary()),
+        headers: {'Content-Type': 'application/json'},
+      );
     });
 
     final handler = const Pipeline()
@@ -62,9 +87,8 @@ class McpServerService {
     _server = await shelf_io.serve(
       handler,
       InternetAddress.loopbackIPv4,
-      _settingsProvider.mcpPort,
+      _settingsNotifier.mcpPort,
     );
-
     _isRunning = true;
     debugPrint(
         'MCP Server running on http://${_server!.address.host}:${_server!.port}');
@@ -109,7 +133,7 @@ class McpServerService {
           );
         }
 
-        if (!_settingsProvider.isValidApiKey(apiKey)) {
+        if (!_settingsNotifier.isValidApiKey(apiKey)) {
           return Response.forbidden(
             jsonEncode({
               'error': {'code': 403, 'message': 'Invalid API key'}
@@ -143,7 +167,7 @@ class McpServerService {
 
     // Handle client disconnection
     request.context['shelf.io.connection_info']?.toString();
-    // Note: Shelf doesn't easily expose disconnection, but the stream will close if socket closes.
+    // Note: Shelf doesn't easily expose disconnection, but stream will close if socket closes.
 
     return Response.ok(
       streamController.stream,

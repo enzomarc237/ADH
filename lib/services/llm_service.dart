@@ -3,13 +3,14 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_gemini/flutter_gemini.dart';
-import '../providers/settings_provider.dart';
+import '../providers/settings_notifier_provider.dart';
 
 class LlmService {
-  final SettingsProvider _settingsProvider;
+  final SettingsNotifier _settingsNotifier;
   final String _openaiBaseUrl = 'https://api.openai.com/v1';
+  final String _openrouterBaseUrl = 'https://openrouter.ai/api/v1';
 
-  LlmService(this._settingsProvider);
+  LlmService(this._settingsNotifier);
 
   String _extractJsonFromMarkdown(String response) {
     // Check if response contains markdown code blocks
@@ -191,9 +192,9 @@ Example: {"tags": ["Dashboard", "Dark Mode", "Finance", "Charts"]}
       throw Exception('Image file does not exist: $imagePath');
     }
 
-    final provider = _settingsProvider.llmProvider;
-    final apiKey = _settingsProvider.currentApiKey;
-    final model = _settingsProvider.currentModel;
+    final provider = _settingsNotifier.llmProvider;
+    final apiKey = _settingsNotifier.currentApiKey;
+    final model = _settingsNotifier.currentModel;
 
     if (apiKey.isEmpty) {
       throw Exception('API key not configured for ${provider.name}');
@@ -214,6 +215,8 @@ Example: {"tags": ["Dashboard", "Dark Mode", "Finance", "Charts"]}
         return _analyzeWithOpenAI(file, prompt, apiKey, model);
       case LlmProvider.gemini:
         return _analyzeWithGemini(file, prompt, apiKey, model);
+      case LlmProvider.openrouter:
+        return _analyzeWithOpenRouter(file, prompt, apiKey, model);
     }
   }
 
@@ -291,20 +294,128 @@ Example: {"tags": ["Dashboard", "Dark Mode", "Finance", "Charts"]}
     }
   }
 
+  Future<String> _analyzeWithOpenRouter(
+      File file, String prompt, String apiKey, String model) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final base64Image = base64Encode(bytes);
+
+      final url = Uri.parse('$_openrouterBaseUrl/chat/completions');
+      final headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $apiKey',
+        'HTTP-Referer': 'https://github.com/code-yeongyu/adh',
+        'X-Title': 'AI Design Inspiration Hub',
+      };
+
+      final body = jsonEncode({
+        'model': model,
+        'messages': [
+          {
+            'role': 'user',
+            'content': [
+              {'type': 'text', 'text': prompt},
+              {
+                'type': 'image_url',
+                'image_url': {'url': 'data:image/png;base64,$base64Image'}
+              }
+            ]
+          }
+        ],
+        'max_tokens': 2000,
+        'temperature': 0.1,
+      });
+
+      final response = await http.post(url, headers: headers, body: body);
+
+      debugPrint('OpenRouter API Response: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['choices']?[0]?['message']?['content'] ?? '';
+      } else {
+        throw Exception(
+            'OpenRouter API error: ${response.statusCode} - ${response.body}');
+      }
+    } catch (e) {
+      debugPrint('OpenRouter API Error: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<String>> fetchAvailableModels() async {
+    final provider = _settingsNotifier.llmProvider;
+    final apiKey = _settingsNotifier.currentApiKey;
+
+    if (apiKey.isEmpty) return [];
+
+    try {
+      switch (provider) {
+        case LlmProvider.openai:
+          final response = await http.get(
+            Uri.parse('$_openaiBaseUrl/models'),
+            headers: {'Authorization': 'Bearer $apiKey'},
+          );
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final List models = data['data'];
+            return models
+                .map((m) => m['id'].toString())
+                .where((id) => id.contains('gpt-4') || id.contains('gpt-3.5'))
+                .toList();
+          }
+          break;
+        case LlmProvider.gemini:
+          final response = await http.get(
+            Uri.parse(
+                'https://generativelanguage.googleapis.com/v1beta/models?key=$apiKey'),
+          );
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final List models = data['models'];
+            return models
+                .map((m) => m['name'].toString().replaceFirst('models/', ''))
+                .where((name) =>
+                    name.contains('gemini-1.5') || name.contains('gemini-2.0'))
+                .toList();
+          }
+          // Fallback if API fails
+          return ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'];
+        case LlmProvider.openrouter:
+          final response = await http.get(
+            Uri.parse('$_openrouterBaseUrl/models'),
+            headers: {'Authorization': 'Bearer $apiKey'},
+          );
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final List models = data['data'];
+            return models.map((m) => m['id'].toString()).toList();
+          }
+          break;
+      }
+    } catch (e) {
+      debugPrint('Error fetching models: $e');
+    }
+    return [];
+  }
+
   Future<bool> testConnection() async {
     try {
-      final apiKey = _settingsProvider.currentApiKey;
+      final apiKey = _settingsNotifier.currentApiKey;
 
       if (apiKey.isEmpty) {
         return false;
       }
 
       // Basic API key format validation
-      switch (_settingsProvider.llmProvider) {
+      switch (_settingsNotifier.llmProvider) {
         case LlmProvider.openai:
           return apiKey.startsWith('sk-');
         case LlmProvider.gemini:
           return apiKey.startsWith('AIza');
+        case LlmProvider.openrouter:
+          return apiKey.startsWith(
+              'sk-or-'); // OpenRouter keys typically start with sk-or-
       }
     } catch (e) {
       return false;

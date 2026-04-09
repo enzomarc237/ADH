@@ -30,8 +30,8 @@ dependencies:
   cached_network_image: ^3.3.0
 
   # Menubar integration
-  tray_manager: ^0.2.0
-  window_manager: ^0.3.0
+  tray_manager: ^0.5.2
+  window_manager: ^0.5.1
 
   # State management
   provider: ^6.1.0
@@ -42,7 +42,8 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   # File picker
-  file_picker: ^6.0.0
+  file_picker: ^10.3.10
+  native_context_menu: ^0.2.2+5
 
   # HTTP for MCP server and LLM APIs
   shelf: ^1.4.0
@@ -53,21 +54,29 @@ dependencies:
   json_annotation: ^4.8.1
 
   # LLM Integration
-  dart_openai: ^5.1.0
+  dart_openai: ^6.1.1
   flutter_gemini: ^3.0.0
   json_rpc_2: ^4.0.0
   stream_channel: ^2.1.4
   flutter_staggered_grid_view: ^0.7.0
   desktop_drop: ^0.7.0
+  stac: ^1.1.2
+  stac_core: ^1.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
   build_runner: ^2.4.0
   json_serializable: ^6.7.0
   mockito: ^5.4.0
   mocktail: ^1.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  image_path: "assets/icons/app_icon.png"
+  macos:
+    generate: true
 
 flutter:
   uses-material-design: true

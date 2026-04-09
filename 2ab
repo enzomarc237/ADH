@@ -1,0 +1,27 @@
+Launching lib/main.dart on macOS in debug mode...
+Building macOS application...                                   
+✓ Built build/macos/Build/Products/Debug/ai_design_inspiration_hub.app
+2026-01-08 07:46:36.292 ai_design_inspiration_hub[22324:2007084] Running with merged UI and platform thread. Experimental.
+Syncing files to device macOS...                                   916ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on macOS is available at: http://127.0.0.1:59555/QCyl4NOtbzg=/
+The Flutter DevTools debugger and profiler on macOS is available at: http://127.0.0.1:59555/QCyl4NOtbzg=/devtools/?uri=ws://127.0.0.1:59555/QCyl4NOtbzg=/ws
+flutter: Warning: Falling back on slow accent color resolution. It’s possible that the accent colors have changed in a recent version of macOS, thus invalidating macos_ui’s accent colors, which were captured on macOS Ventura. If you see this message, please notify a maintainer of the macos_ui package.
+2026-01-08 07:46:39.782 ai_design_inspiration_hub[22324:2007084] TISFileInterrogator updateSystemInputSources false but old data invalid: currentCacheHeaderPtr nonNULL? 0, ->cacheFormatVersion 0, ->magicCookie 00000000, inputSourceTableCountSys 0
+Keyboard Layouts: duplicate keyboard layout identifier -17410.
+Keyboard Layouts: keyboard layout identifier -17410 has been replaced with -28673.
+Keyboard Layouts: duplicate keyboard layout identifier -30769.
+Keyboard Layouts: keyboard layout identifier -30769 has been replaced with -28674.
+Keyboard Layouts: duplicate keyboard layout identifier -14934.
+Keyboard Layouts: keyboard layout identifier -14934 has been replaced with -28675.
+flutter: allTagsProvider fetched 7 tags
+flutter: allCategoriesProvider fetched 0 categories
+Lost connection to device.

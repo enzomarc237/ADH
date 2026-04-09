@@ -3,10 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  desktop_drop
-  screen_retriever
-  tray_manager
-  window_manager
+  screen_retriever_windows
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

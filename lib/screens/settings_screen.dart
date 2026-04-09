@@ -2,31 +2,38 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:macos_ui/macos_ui.dart';
-import 'package:provider/provider.dart';
-import '../providers/settings_provider.dart';
-import '../services/mcp_server_service.dart';
-import '../services/database_service.dart';
-import '../services/file_storage_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/settings_notifier_provider.dart';
+import '../providers/mcp_server_notifier.dart';
+import '../providers/screenshot_providers.dart';
+import '../services/llm_service.dart';
+import '../theme/app_theme.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _portController = TextEditingController();
   final _openaiApiKeyController = TextEditingController();
   final _geminiApiKeyController = TextEditingController();
+  final _openrouterApiKeyController = TextEditingController();
+  bool _isFetchingModels = false;
 
   @override
   void initState() {
     super.initState();
-    final settings = context.read<SettingsProvider>();
-    _portController.text = settings.mcpPort.toString();
-    _openaiApiKeyController.text = settings.openaiApiKey;
-    _geminiApiKeyController.text = settings.geminiApiKey;
+    // Use Future.microtask to read settings after the first frame
+    Future.microtask(() {
+      final settings = ref.read(settingsNotifierProvider.notifier);
+      _portController.text = settings.mcpPort.toString();
+      _openaiApiKeyController.text = settings.openaiApiKey;
+      _geminiApiKeyController.text = settings.geminiApiKey;
+      _openrouterApiKeyController.text = settings.openrouterApiKey;
+    });
   }
 
   @override
@@ -34,15 +41,67 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _portController.dispose();
     _openaiApiKeyController.dispose();
     _geminiApiKeyController.dispose();
+    _openrouterApiKeyController.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshModels() async {
+    setState(() => _isFetchingModels = true);
+    try {
+      final settings = ref.read(settingsNotifierProvider.notifier);
+      final llmService = LlmService(settings);
+      final models = await llmService.fetchAvailableModels();
+      if (models.isNotEmpty) {
+        await settings.refreshModelList(models);
+        if (mounted) {
+          showMacosAlertDialog(
+            context: context,
+            builder: (context) => MacosAlertDialog(
+              appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
+              title: const Text('Models Updated'),
+              message: Text('Successfully fetched ${models.length} models.'),
+              primaryButton: PushButton(
+                controlSize: ControlSize.large,
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('OK'),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        showMacosAlertDialog(
+          context: context,
+          builder: (context) => MacosAlertDialog(
+            appIcon: const MacosIcon(CupertinoIcons.exclamationmark_triangle),
+            title: const Text('Fetch Failed'),
+            message: Text('Failed to fetch models: $e'),
+            primaryButton: PushButton(
+              controlSize: ControlSize.large,
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isFetchingModels = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = context.watch<SettingsProvider>();
-    final mcpServer = context.read<McpServerService>();
+    final settings = ref.watch(settingsNotifierProvider.notifier);
+    // Watch for changes in settings
+    ref.watch(settingsNotifierProvider);
+
+    final mcpServerStatus = ref.watch(mcpServerNotifierProvider);
 
     return MacosScaffold(
+      backgroundColor: AppTheme.of(context).baseBackground,
       toolBar: ToolBar(
         title: const Text('Settings'),
         actions: [
@@ -57,7 +116,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     builder: (context) => MacosAlertDialog(
                       appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
                       title: const Text('Settings Saved'),
-                      message: const Text('All settings have been saved successfully.'),
+                      message: const Text(
+                          'All settings have been saved successfully.'),
                       primaryButton: PushButton(
                         controlSize: ControlSize.large,
                         onPressed: () => Navigator.of(context).pop(),
@@ -68,25 +128,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
                 child: const Text('Save Settings'),
               ),
-            ),
-            inOverflowedBuilder: (context) => PushButton(
-              controlSize: ControlSize.regular,
-              onPressed: () {
-                showMacosAlertDialog(
-                  context: context,
-                  builder: (context) => MacosAlertDialog(
-                    appIcon: const MacosIcon(CupertinoIcons.checkmark_circle),
-                    title: const Text('Settings Saved'),
-                    message: const Text('All settings have been saved successfully.'),
-                    primaryButton: PushButton(
-                      controlSize: ControlSize.large,
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('OK'),
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Save Settings'),
             ),
           ),
         ],
@@ -100,9 +141,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
+                    'Appearance',
+                    style: AppTheme.headingMedium(context),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: 120,
+                        child: Text('Theme:'),
+                      ),
+                      MacosPopupButton<ThemeMode>(
+                        value: settings.themeMode,
+                        onChanged: (ThemeMode? newMode) {
+                          if (newMode != null) {
+                            settings.setThemeMode(newMode);
+                          }
+                        },
+                        items: const [
+                          MacosPopupMenuItem<ThemeMode>(
+                            value: ThemeMode.system,
+                            child: Text('System'),
+                          ),
+                          MacosPopupMenuItem<ThemeMode>(
+                            value: ThemeMode.light,
+                            child: Text('Light'),
+                          ),
+                          MacosPopupMenuItem<ThemeMode>(
+                            value: ThemeMode.dark,
+                            child: Text('Dark'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
                     'MCP Server Configuration',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: AppTheme.headingMedium(context),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -115,28 +192,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         width: 12,
                         height: 12,
                         decoration: BoxDecoration(
-                          color: mcpServer.isRunning
-                              ? CupertinoColors.systemGreen
-                              : CupertinoColors.systemGrey,
+                          color: mcpServerStatus.value == true
+                               ? AppTheme.of(context).success
+                               : AppTheme.of(context).textTertiary,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(mcpServer.isRunning ? 'Running' : 'Stopped'),
+                      Text(mcpServerStatus.value == true
+                          ? 'Running'
+                          : 'Stopped'),
                       const SizedBox(width: 16),
                       PushButton(
                         controlSize: ControlSize.regular,
                         onPressed: () async {
-                          if (mcpServer.isRunning) {
-                            await mcpServer.stop();
-                            await settingsProvider.setMcpEnabled(false);
+                          if (mcpServerStatus.value == true) {
+                            await ref
+                                .read(mcpServerNotifierProvider.notifier)
+                                .stopServer();
+                            await settings.setMcpEnabled(false);
                           } else {
-                            await mcpServer.start();
-                            await settingsProvider.setMcpEnabled(true);
+                            await ref
+                                .read(mcpServerNotifierProvider.notifier)
+                                .startServer();
+                            await settings.setMcpEnabled(true);
                           }
-                          setState(() {});
                         },
-                        child: Text(mcpServer.isRunning
+                        child: Text(mcpServerStatus.value == true
                             ? 'Stop Server'
                             : 'Start Server'),
                       ),
@@ -165,10 +247,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onPressed: () async {
                           final port = int.tryParse(_portController.text);
                           if (port != null && port > 0 && port < 65536) {
-                            await settingsProvider.setMcpPort(port);
-                            if (mcpServer.isRunning) {
-                              await mcpServer.stop();
-                              await mcpServer.start();
+                            await settings.setMcpPort(port);
+                            if (mcpServerStatus.value == true) {
+                              await ref
+                                  .read(mcpServerNotifierProvider.notifier)
+                                  .stopServer();
+                              await ref
+                                  .read(mcpServerNotifierProvider.notifier)
+                                  .startServer();
                             }
                           }
                         },
@@ -177,21 +263,142 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   const SizedBox(height: 32),
-                  const Text(
-                    'API Keys',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  Text(
+                    'LLM Configuration',
+                    style: AppTheme.headingMedium(context),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
+                    'Configure AI providers for image analysis (OCR, component detection, design insights).',
+                    style: AppTheme.bodySmall(context),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: 120,
+                        child: Text('AI Provider:'),
+                      ),
+                      MacosPopupButton<LlmProvider>(
+                        value: settings.llmProvider,
+                        onChanged: (LlmProvider? newProvider) {
+                          if (newProvider != null) {
+                            settings.setLlmProvider(newProvider);
+                          }
+                        },
+                        items: LlmProvider.values.map((LlmProvider provider) {
+                          String label = 'OpenAI';
+                          if (provider == LlmProvider.gemini)
+                            label = 'Google Gemini';
+                          if (provider == LlmProvider.openrouter)
+                            label = 'OpenRouter';
+                          return MacosPopupMenuItem<LlmProvider>(
+                            value: provider,
+                            child: Text(label),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  if (settings.llmProvider == LlmProvider.openai) ...[
+                    _buildApiKeyField(
+                      'OpenAI API Key:',
+                      _openaiApiKeyController,
+                      'sk-...',
+                      (val) => settings.setOpenaiApiKey(val),
+                    ),
+                  ] else if (settings.llmProvider == LlmProvider.gemini) ...[
+                    _buildApiKeyField(
+                      'Gemini API Key:',
+                      _geminiApiKeyController,
+                      'AIza...',
+                      (val) => settings.setGeminiApiKey(val),
+                    ),
+                  ] else if (settings.llmProvider ==
+                      LlmProvider.openrouter) ...[
+                    _buildApiKeyField(
+                      'OpenRouter API Key:',
+                      _openrouterApiKeyController,
+                      'sk-or-...',
+                      (val) => settings.setOpenrouterApiKey(val),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: 120,
+                        child: Text('Selected Model:'),
+                      ),
+                      Expanded(
+                        child: Builder(
+                          builder: (context) {
+                            final currentModel = settings.currentModel;
+                            final modelList =
+                                List<String>.from(settings.currentModelList);
+
+                            // Ensure currentModel is in the list to avoid assertion error
+                            if (currentModel.isNotEmpty &&
+                                !modelList.contains(currentModel)) {
+                              modelList.insert(0, currentModel);
+                            }
+
+                            if (modelList.isEmpty) {
+                              return const Text(
+                                  'No models available. Click Fetch.');
+                            }
+
+                            return MacosPopupButton<String>(
+                              value: currentModel,
+                              onChanged: (String? newModel) {
+                                if (newModel != null) {
+                                  if (settings.llmProvider ==
+                                      LlmProvider.openai)
+                                    settings.setOpenaiModel(newModel);
+                                  if (settings.llmProvider ==
+                                      LlmProvider.gemini)
+                                    settings.setGeminiModel(newModel);
+                                  if (settings.llmProvider ==
+                                      LlmProvider.openrouter)
+                                    settings.setOpenrouterModel(newModel);
+                                }
+                              },
+                              items: modelList
+                                  .map((m) => MacosPopupMenuItem<String>(
+                                        value: m,
+                                        child: Text(m),
+                                      ))
+                                  .toList(),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      PushButton(
+                        controlSize: ControlSize.regular,
+                        onPressed: _isFetchingModels ? null : _refreshModels,
+                        child: _isFetchingModels
+                            ? const ProgressCircle(value: null)
+                            : const Text('Fetch Models'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    'API Keys (MCP)',
+                    style: AppTheme.headingMedium(context),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
                     'API keys are used to authenticate AI agents connecting to the MCP server.',
-                    style: TextStyle(
-                        fontSize: 12, color: CupertinoColors.systemGrey),
+                    style: AppTheme.bodySmall(context),
                   ),
                   const SizedBox(height: 16),
                   PushButton(
                     controlSize: ControlSize.regular,
                     onPressed: () async {
-                      final apiKey = await settingsProvider.generateApiKey();
+                      final apiKey = await settings.generateApiKey();
                       if (!context.mounted) return;
                       showMacosAlertDialog(
                         context: context,
@@ -217,13 +424,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: const Text('Generate New API Key'),
                   ),
                   const SizedBox(height: 16),
-                  if (settingsProvider.apiKeys.isNotEmpty) ...[
+                  if (settings.apiKeys.isNotEmpty) ...[
                     const Text(
                       'Active API Keys:',
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
-                    ...settingsProvider.apiKeys.map((key) {
+                    ...settings.apiKeys.map((key) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Row(
@@ -232,13 +439,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: CupertinoColors.systemGrey6,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                                   color: AppTheme.of(context).elevatedLayerTwo,
+                                   borderRadius: BorderRadius.circular(4),
+                                 ),
                                 child: Text(
                                   key,
-                                  style: const TextStyle(
-                                      fontFamily: 'monospace', fontSize: 11),
+                                  style: TextStyle(
+                                      fontFamily: 'monospace',
+                                      fontSize: 11,
+                                      color: AppTheme.of(context).textPrimary),
                                 ),
                               ),
                             ),
@@ -278,7 +487,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                 );
                                 if (confirmed == true) {
-                                  await settingsProvider.removeApiKey(key);
+                                  await settings.removeApiKey(key);
                                 }
                               },
                             ),
@@ -288,165 +497,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     }),
                   ],
                   const SizedBox(height: 32),
-                  const Text(
-                    'LLM Configuration',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Configure AI providers for image analysis (OCR, component detection, design insights).',
-                    style: TextStyle(
-                        fontSize: 12, color: CupertinoColors.systemGrey),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 120,
-                        child: Text('AI Provider:'),
-                      ),
-                      MacosPopupButton<LlmProvider>(
-                        value: settingsProvider.llmProvider,
-                        onChanged: (LlmProvider? newProvider) {
-                          if (newProvider != null) {
-                            settingsProvider.setLlmProvider(newProvider);
-                          }
-                        },
-                        items: LlmProvider.values.map((LlmProvider provider) {
-                          return MacosPopupMenuItem<LlmProvider>(
-                            value: provider,
-                            child: Text(provider == LlmProvider.openai
-                                ? 'OpenAI'
-                                : 'Google Gemini'),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 120,
-                        child: Text('OpenAI API Key:'),
-                      ),
-                      Expanded(
-                        child: MacosTextField(
-                          controller: _openaiApiKeyController,
-                          placeholder: 'sk-...',
-                          obscureText: true,
-                          onChanged: (value) {
-                            settingsProvider.setOpenaiApiKey(value);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 120,
-                        child: Text('OpenAI Model:'),
-                      ),
-                      SizedBox(
-                        width: 200,
-                        child: MacosPopupButton<String>(
-                          value: settingsProvider.openaiModel,
-                          onChanged: (String? newModel) {
-                            if (newModel != null) {
-                              settingsProvider.setOpenaiModel(newModel);
-                            }
-                          },
-                          items: const [
-                            MacosPopupMenuItem<String>(
-                              value: 'gpt-4o',
-                              child: Text('GPT-4o'),
-                            ),
-                            MacosPopupMenuItem<String>(
-                              value: 'gpt-4o-mini',
-                              child: Text('GPT-4o Mini'),
-                            ),
-                            MacosPopupMenuItem<String>(
-                              value: 'gpt-4.1-mini',
-                              child: Text('GPT-4.1 Mini'),
-                            ),
-                            MacosPopupMenuItem<String>(
-                              value: 'gpt-4-turbo',
-                              child: Text('GPT-4 Turbo'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 120,
-                        child: Text('Gemini API Key:'),
-                      ),
-                      Expanded(
-                        child: MacosTextField(
-                          controller: _geminiApiKeyController,
-                          placeholder: 'AIza...',
-                          obscureText: true,
-                          onChanged: (value) {
-                            settingsProvider.setGeminiApiKey(value);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 120,
-                        child: Text('Gemini Model:'),
-                      ),
-                      SizedBox(
-                        width: 200,
-                        child: MacosPopupButton<String>(
-                          value: settingsProvider.geminiModel,
-                          onChanged: (String? newModel) {
-                            if (newModel != null) {
-                              settingsProvider.setGeminiModel(newModel);
-                            }
-                          },
-                          items: const [
-                            MacosPopupMenuItem<String>(
-                              value: 'gemini-1.5-flash',
-                              child: Text('Gemini 1.5 Flash'),
-                            ),
-                            MacosPopupMenuItem<String>(
-                              value: 'gemini-2.0-flash',
-                              child: Text('Gemini 2.0 Flash'),
-                            ),
-                            MacosPopupMenuItem<String>(
-                              value: 'gemini-2.5-flash',
-                              child: Text('Gemini 2.5 Flash'),
-                            ),
-                            MacosPopupMenuItem<String>(
-                              value: 'gemini-2.5-pro',
-                              child: Text('Gemini 2.5 Pro'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  const Text(
+                  Text(
                     'Danger Zone',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: AppTheme.headingMedium(context)
+                        .copyWith(color: AppTheme.of(context).error),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Permanently delete all app data, screenshots, and files. This action cannot be undone.',
-                    style: TextStyle(
-                        fontSize: 12, color: CupertinoColors.systemGrey),
+                    style: AppTheme.bodySmall(context),
                   ),
                   const SizedBox(height: 16),
                   PushButton(
@@ -462,15 +521,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'This will permanently delete all screenshots, files, and reset the app to its initial state. This cannot be undone.'),
                           primaryButton: PushButton(
                             controlSize: ControlSize.large,
-                            onPressed: () =>
-                                Navigator.of(context).pop(true),
+                            onPressed: () => Navigator.of(context).pop(true),
                             child: const Text('Clear All Data'),
                           ),
                           secondaryButton: PushButton(
                             controlSize: ControlSize.large,
                             secondary: true,
-                            onPressed: () =>
-                                Navigator.of(context).pop(false),
+                            onPressed: () => Navigator.of(context).pop(false),
                             child: const Text('Cancel'),
                           ),
                         ),
@@ -478,8 +535,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                       if (confirmed == true && context.mounted) {
                         try {
-                          final dbService = DatabaseService();
-                          final fileService = FileStorageService();
+                          final dbService = ref.read(databaseServiceProvider);
+                          final fileService =
+                              ref.read(fileStorageServiceProvider);
 
                           await dbService.clearAllData();
                           await fileService.clearAllFiles();
@@ -495,8 +553,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   'All screenshots and files have been permanently deleted.'),
                               primaryButton: PushButton(
                                 controlSize: ControlSize.large,
-                                onPressed: () =>
-                                    Navigator.of(context).pop(),
+                                onPressed: () => Navigator.of(context).pop(),
                                 child: const Text('OK'),
                               ),
                             ),
@@ -512,8 +569,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               message: Text('Failed to clear data: $e'),
                               primaryButton: PushButton(
                                 controlSize: ControlSize.large,
-                                onPressed: () =>
-                                    Navigator.of(context).pop(),
+                                onPressed: () => Navigator.of(context).pop(),
                                 child: const Text('OK'),
                               ),
                             ),
@@ -523,12 +579,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                     child: const Text('Clear All Data & Reset App'),
                   ),
-                  ],
-                  ),
-                  );
-                  },
-                  ),
-                  ],
-                  );
-                  }
-                  }
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildApiKeyField(String label, TextEditingController controller,
+      String placeholder, Function(String) onChanged) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(label),
+        ),
+        Expanded(
+          child: MacosTextField(
+            controller: controller,
+            placeholder: placeholder,
+            obscureText: true,
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
